@@ -63,3 +63,13 @@ Reframed the Resolve question: the power user is the substitute, not the competi
 `docs/prototype.md`. Named the build a deterministic video finishing pipeline, the sell a finishing service, and the company a processing studio. "Pipeline" is load-bearing: ordered physical stages, not a filter stack. Kept the details in one spine — handbook for physics, recipe for the frozen command, benchmarks for measurement, reference footage for the golden master, journal for decisions.
 
 Defined five benchmark axes: determinism (binary), placement fidelity, perceptual authenticity (human gate), performance, cross-machine reproducibility. Chose the smallest prototype as a 2–3 second slice of the 1993 NV-S6 reference clip, one VHS preset, one FFmpeg command, seed 123457, one before/after still. Rejected starting at 30 seconds or with multiple presets: the still answers the look question in one session and fails cheap.
+
+## 2026-11-18 — hosted stack and monorepo skeleton
+
+`docs/decisions/ADR-001-stack.md`. Website and app flow on Vercel (Next.js App Router, TS strict, Tailwind v4); render worker in a container off Vercel (Fly.io or Railway, FFmpeg 8.0.1 pinned); R2 for video; Neon Postgres with one `jobs` table the worker polls. No queue service at this volume. Vercel cannot render: 10s/60s/300s function caps, 4.5MB request body, ephemeral filesystem.
+
+Kept Expo out of v1 — acquisition is a URL and a store adds install friction plus a second frontend. `apps/mobile` can be added later over the framework-agnostic contracts in `packages/shared`. This supersedes any reading of the earlier "Expo shell" plan that put a native container first.
+
+Design system is essentials only: CSS-first Tailwind v4 tokens, monochrome surface, one accent for state, 4px scale, 24px rows, 8px gutters, 1px hairlines, 4px radius, 11/12/14px chrome, system font plus monospace labels, five primitives (Button, Field, Row, Badge, CompareFrame), no component library. One home for tokens until a second frontend exists.
+
+Four folders: `apps/web`, `apps/worker`, `packages/pipeline` (pure, no I/O), `packages/shared` (contracts). The skeleton is config, READMEs and tokens only — no app code, per the proof-clip gate. Risk recorded: byte-identical output needs the same FFmpeg *build* on Mac and worker, checked by golden-master hash before any client job.

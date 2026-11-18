@@ -17,7 +17,9 @@ Mutable. Rewritten in place. Source of truth: `JOURNAL.md`.
 - Design communication in `docs/business.md` §7; slogan candidate "Your footage, finished in 1993." untested.
 - Confidence ledger in `docs/business.md` §8: physics/toolchain/demand known; price, buyer payoff, look and run-motion are bets. Many takes expected.
 - Pipeline framing and smallest prototype in `docs/prototype.md`: deterministic finishing pipeline, one VHS preset, one 2–3s reference slice, one command, one still.
-- Expo: later, after service proof. Scaffold with `npx --yes @expo/agent-cli@latest new <directory>`.
+- Benchmarks from primary sources in `docs/benchmarks.md`: determinism provable by hash; no metric proves authenticity; owner eye stays the gate.
+- Hosted stack decided in `docs/decisions/ADR-001-stack.md`: Next.js+Vercel web, R2 storage, Neon Postgres, worker container off Vercel, Tailwind v4 tokens. Expo not in v1.
+- Expo: not in v1. Web before native; `apps/mobile` can join later over `packages/shared`. See ADR-001.
 
 ## Tasks
 
@@ -66,8 +68,15 @@ Append-only, dated. A tick is a claim — never build on an unchecked box.
 
 - [x] Define pipeline terminology, technical spine and five benchmark axes — `docs/prototype.md`.
 - [x] Define smallest prototype: 2–3s VHS-C reference slice, one command, one before/after still.
-- [ ] Research benchmark metrics from primary sources — agent writing `docs/benchmarks.md`.
+- [x] Research benchmark metrics from primary sources — `docs/benchmarks.md`.
 - [ ] Build the smallest prototype still.
+
+### 2026-11-18 — hosted stack and skeleton
+
+- [x] Decide stack and folder structure — `docs/decisions/ADR-001-stack.md`.
+- [x] Create monorepo skeleton: apps/web, apps/worker, packages/pipeline, packages/shared, tokens.css.
+- [ ] Verify golden-master hash matches between local Mac and worker container before any client job.
+- [ ] Install Node/npm on PATH and scaffold Next.js app code when the still passes.
 
 ## Review
 

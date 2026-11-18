@@ -4,7 +4,18 @@ Deterministic, CPU-only period-camera finishing service.
 
 Send raw brand footage. Get back a 30-second, era-accurate VHS/camcorder spot.
 
-Status: R&D complete. Spec proposed. No app code yet. Research source of truth: `docs/research.md`.
+Status: hosted stack decided (ADR-001); monorepo skeleton in place; no application code yet. Research source of truth: `docs/research.md`. Next step: the smallest prototype still in `docs/prototype.md`.
+
+## Repo layout
+
+- `apps/web` — website and app flow, Next.js on Vercel.
+- `apps/worker` — FFmpeg render worker, container off Vercel.
+- `packages/pipeline` — pure deterministic recipe, no I/O.
+- `packages/shared` — types and contracts, framework agnostic.
+- `docs/` — handbook, research, business, prototype, benchmarks, decisions.
+- `references/` — reference images and real tape footage.
+
+Stack and folder rules: `docs/decisions/ADR-001-stack.md`.
 
 ## The offer
 

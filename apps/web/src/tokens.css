@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  /* Monochrome surface. Colour marks state only. */
+  --color-surface: #0e0e0e;
+  --color-panel: #161616;
+  --color-raised: #1e1e1e;
+  --color-line: #2a2a2a;
+  --color-text: #ededed;
+  --color-muted: #8a8a8a;
+  --color-state: #d8a13a;
+
+  /* 4px spacing scale. */
+  --spacing: 4px;
+
+  /* Chrome type: 11 / 12 / 14. */
+  --text-chrome: 11px;
+  --text-body: 12px;
+  --text-lead: 14px;
+
+  --radius-control: 4px;
+  --row-height: 24px;
+  --gutter: 8px;
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--text-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

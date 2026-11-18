@@ -31,3 +31,11 @@ Append-only. One dated line per learning. A changed mind is a new line marking t
 2026-11-18 — A pipeline models ordered physical stages; a filter stack only applies effects — the word decides what can be tested independently.
 
 2026-11-18 — Perceptual authenticity needs a human gate: no full-reference metric proves "looks like real tape" without clean ground truth.
+
+2026-11-18 — Vercel functions cap at 10s (Hobby) / 60s (Pro, 300s Fluid) with a 4.5MB request body and ephemeral filesystem, so a 30-second FFmpeg render belongs in a worker container off Vercel.
+
+2026-11-18 — R2 has no egress fee, which matters when the deliverable itself is a video file clients download.
+
+2026-11-18 — A pure recipe package with no I/O is what makes an FFmpeg command testable and portable; the worker owns all video I/O.
+
+2026-11-18 — Byte-identical output across machines needs the same FFmpeg build, not just the same version string — configure flags and linked libraries change filter output.
