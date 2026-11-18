@@ -15,3 +15,9 @@ Append-only. One dated line per learning. A changed mind is a new line marking t
 2026-11-18 — AI vintage guides independently conclude that believable analog needs interacting layers, not a single overlay — the competition's own documentation confirms the product thesis.
 2026-11-18 — The strongest willing-to-pay signal is a wedding photographer's note: couples pay extra for camcorder footage because "they want something to feel real," not because they want grain.
 2026-11-18 — Analog demand is measured, not anecdotal: ~2/3 of 13–39 use analog tech (YPulse), VHS player sales +47% on Tradera, Fortune calls it a $5B opportunity.
+
+2026-11-18 — Determinism's commercial value is workflow lock-in across a campaign run, not the single rerun: a competitor can copy the look but not the byte-identical guarantee.
+
+2026-11-18 — A finishing service buys capacity and credibility, not inventory; bulk blank tape is a physical-product cost and the output here is a digital file.
+
+2026-11-18 — On used and NOS gear, seller rating and condition beat the headline price, and stock is often single-unit.

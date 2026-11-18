@@ -121,3 +121,75 @@ Real footage in. Measured physics placed by cause, not a global overlay. Fixed s
 - **No proof yet.** Until the 30-second clip exists and passes owner review, all of the above is hypothesis. That is the next gate.
 
 Sources are linked inline in `docs/research.md` for physics and in this document for landscape. Landscape citations are dated; re-check before using a number in a buyer-facing document.
+
+---
+
+## 4. Edge / alpha — what we are actually betting on
+
+Framed as a position, because "alpha" is the return that comes from a structural advantage, not from the market going up.
+
+**The bet, one line:** Long reproducible period specificity on the client's own footage, sold as a campaign-scale finishing pass, bought at the moment AI makes flawless output free.
+
+### 4.1 The position, unpacked
+
+- **Long determinism as a guarantee.** Fixed seed, byte-identical reruns. No AI tool and no $6 app can honestly promise that a rerun matches. AI is probabilistic by construction.
+- **Long artifacts placed by physics.** Cause → location → frame. A head-switch band sits a known number of lines before vertical sync; chroma bleed lives in high-frequency colour. The buyer argues in nouns, not adjectives.
+- **Long the client's real footage as input.** We finish the brand's actual product shots. AI cannot substitute a generated scene for footage that only the client owns.
+- **Long AI fatigue.** As flawless generation floods the market, measured period imperfection becomes the scarce good. We sell the scarce good.
+- **Short the generic global-overlay filter.** That is the $6 app and the AI fake-glitch preset — off-the-shelf, commoditizing, our price anchor in the buyer's imagination only.
+
+### 4.2 Why this is defensible
+
+Three of the four long legs are structural, not aesthetic. A competitor can copy the *look* in a weekend. They cannot copy the rerun guarantee, the per-cause placement model, or the "your footage" input without rebuilding the same system.
+
+**The moat is narrow — state it honestly.** The texture is copyable. The moat is the guarantee plus workflow lock-in across a campaign run: approve the look once, reproduce it across fifty coherent spots. Determinism is the close, not the pitch.
+
+### 4.3 The one-pager
+
+**Problem statement.** Buyers want period specificity, not damage; the cheap apps deliver a global overlay and the agencies cost $10k. Nobody sells a deterministic, per-spot finishing pass in between.
+
+**Recommended direction.** Ship one VHS hero preset as a service. Lead with a before/after clip. Launch at $300 and let the first ten jobs set the number. Sell runs of spots, not single files.
+
+**Key assumptions to validate.**
+
+- Buyers pay for the guarantee, not just the clip. The wedding-photographer quote proves *specificity*, not determinism. Unproven.
+- The proof clip passes the owner's eye. Unproven — no clip exists yet.
+- The campaign-run motion is real: one buyer wants many coherent spots. Unproven.
+- $200–$500 clears for a finishing pass. Unproven.
+
+The cheapest kill-test is the same as the existing price path: build the clip, pitch it with the rerun guarantee, let the first ten buyers set the number. Ten paid jobs validate the alpha faster than five interviews about it.
+
+**MVP scope.** One VHS preset, 30 seconds, 4:3, fixed seed, before/after proof clip, owner visual gate. No app code.
+
+**Not doing.** MiniDV as lead. CRT as default. Blank-tape inventory. GPU in final render. A render farm. Multiple presets at launch.
+
+**Open questions.** Does determinism sell or is it invisible to the buyer? Does the campaign-run motion exist as a real buying pattern? Price the owner review gate in, or automate it?
+
+---
+
+## 5. Black Friday 2026 — what to buy
+
+Dated 2026-11-18. Black Friday is Nov 27, Cyber Monday Nov 30, Amazon's sale Nov 19–30, eBay's BF hub is live.
+
+**Framing first.** This is a service, not a physical-products business. "Bulk" here means buy the few capital items once at a discount, plus a small set of reference hardware to ground the recipe. It does not mean consumable inventory.
+
+### 5.1 Buy now
+
+| Item | Dated price | Why |
+|---|---|---|
+| VHS-C reference camcorder | $67.99 (JVC GR-A1U); $79.99 S-VHS-C bundle; $110–150 Sony Digital8 | Ground the look; study date stamp, colour, smear. Also the "easiest device" answer. One unit. |
+| Reference VCR | $40–$140 | Capture and head-switch-band study. One unit. |
+| 8TB external SSD | $1,000 SanDisk Desk Drive (was $1,600, B&H); Extreme portable 8TB ~$1,349 | Footage and renders accumulate. Verify exact model, seller, warranty, interface. |
+| Compute | Watch: M4 Mac mini 16/256 at $649 (Best Buy, $150 off) | Buy only if renders become a measured bottleneck. Current Mac likely covers a proof-stage service. $0 now. |
+
+Cart now: roughly **$1,110–$1,290** — camcorder, VCR, one 8TB drive. Compute stays at $0 until throughput is a real constraint.
+
+### 5.2 Do not buy
+
+- **Blank tape in bulk** (MOQ 1000 at $0.89–$1.99/unit). That is inventory for a physical-product business. Capital tie-up, finite NOS, degradation, climate-controlled storage — and the output is a digital file. Reject.
+- **GPU, render farm, extra Mac Studios.** Zero customers means no throughput constraint. Premature.
+- **App licences or plugin subscriptions.** We own the recipe.
+
+### 5.3 Timing note
+
+Some deals are already live (the $649 Mac mini since Nov 4). Buy when the exact configuration hits your price; do not wait for the day. On used and NOS gear, seller rating and condition matter more than the headline price, and stock is often single-unit.

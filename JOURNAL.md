@@ -45,3 +45,9 @@ Three Wikimedia Commons clips: 1993 Panasonic NV-S6 tape footage (strongest peri
 ## 2026-11-18 — landscape and business plan recorded
 
 `docs/business.md`. Cheap apps own $6–$50; plugins $25–$89; agencies start at $10k; no public evidence for a dedicated $200–$500 per-spot pass — that is the gap. Analog demand is measured (YPulse: ~2/3 of 13–39 use analog tech; Fortune: $5B opportunity; Tradera: VHS player sales +47%). AI is a tailwind, not a threat: as flawless generation commoditizes, measured imperfection gains scarcity. Recommendation on price stays $300 launch, letting ten paid jobs set the number; not yet owner-approved.
+
+## 2026-11-18 — edge/alpha claim and Black Friday plan
+
+`docs/business.md` §4 and §5. The bet: long reproducibility, physical artifact placement, the client's own footage and AI fatigue; short the global overlay. The moat is the byte-identical rerun guarantee plus campaign-run lock-in, not the texture — the look is copyable in a weekend, the guarantee is not. Chose this because three of four legs are structural, which is what makes it defensible. Rejected path: competing on the look alone.
+
+Procurement: buy one reference VHS-C camcorder, one VCR and one 8TB SSD (~$1,110–$1,290), all dated deals. Rejected blank tape in bulk (inventory for a physical-product business, plus NOS degradation and storage risk), GPU, and a render farm (no throughput constraint at zero customers). Compute watch price is the $649 M4 Mac mini; $0 now. This is a service buying capacity and credibility, not stock.
