@@ -21,3 +21,9 @@ Append-only. One dated line per learning. A changed mind is a new line marking t
 2026-11-18 — A finishing service buys capacity and credibility, not inventory; bulk blank tape is a physical-product cost and the output here is a digital file.
 
 2026-11-18 — On used and NOS gear, seller rating and condition beat the headline price, and stock is often single-unit.
+
+2026-11-18 — An app store is an acquisition problem; a URL is not — for a file-in/file-out service, web distributes further than native.
+
+2026-11-18 — A deterministic loop makes "many takes" cheap: each rerun is comparable, so iteration is the workflow rather than a failure.
+
+2026-11-18 — A capable DIY artist is the substitute, not the competitor; the sale happens when their time costs more than the price.

@@ -193,3 +193,72 @@ Cart now: roughly **$1,110–$1,290** — camcorder, VCR, one 8TB drive. Compute
 ### 5.3 Timing note
 
 Some deals are already live (the $649 Mac mini since Nov 4). Buy when the exact configuration hits your price; do not wait for the day. On used and NOS gear, seller rating and condition matter more than the headline price, and stock is often single-unit.
+
+---
+
+## 6. Productize and distribution
+
+### 6.1 The ladder
+
+1. Proof clip — one before/after. Owner eye is the gate.
+2. Manual service — first ten jobs, sent by email or file link. Those jobs set the price.
+3. Self-serve web URL — upload → preset → preview → download.
+4. Native app — optional, later, only if repeat buyers ask for it.
+
+### 6.2 Biggest distribution is a URL, not an app store
+
+An app store is an acquisition problem: the buyer must find, install and update the app before seeing anything. A file-in/file-out service needs none of that. A web URL pastes into a bio, a client email, a README or a caption.
+
+The Expo shell stays the same four steps. The container changes: web first, native later. Native is a retention tool for people who already bought, not a discovery channel.
+
+### 6.3 Channels, ranked by reach per unit effort
+
+- Before/after clip posted where the buyers already are — the transformation is the advertisement.
+- Direct outreach to wedding videographers, labels, managers, brand creatives — highest intent, fewest buyers.
+- A web URL with a self-serve flow — removes the owner from the loop after the gate.
+- Marketplaces (Fiverr, Upwork) — existing demand, but anchors price low. Use only as a measured test, not the home.
+- Agency subcontracting — fewer buyers, bigger runs of spots.
+
+## 7. Design communication
+
+- The clip is the communication. It settles "real or filter" before any copy is read.
+- The language is artifact nouns — head-switch band, date stamp, chroma bleed. Never "more vintage."
+- The interface looks like a 2026 tool. The period lives in the output file, not in skeuomorphic chrome.
+- The determinism proof is a rerun shown side by side: same input, byte-identical output. That is the claim, shown not said.
+- Chrome stays neutral: noun, value, or two-word command. Monochrome surface, colour for state only.
+
+### 7.1 Slogan candidates — untested copy
+
+Recommended: **"Your footage, finished in 1993."** It says three things at once: the input is theirs, the output is a finished file, the decade is specific.
+
+Runners-up: "Same input. Same spot. Every time." (determinism) and "Artifacts in the right place." (physical placement).
+
+These are candidate lines, not validated messaging. Buyer language wins over mine once the first ten jobs are in.
+
+## 8. Confidence ledger — known versus bet
+
+### 8.1 Known and checkable
+
+- Physics is documented in `docs/handbook.txt`; every layer maps to a CPU FFmpeg filter.
+- The toolchain runs: `ffmpeg 8.0.1` at `/opt/homebrew/bin/ffmpeg`.
+- Analog demand is measured (§1.1).
+- No dedicated $200–$500 finishing pass appeared in the search (§1.3).
+
+### 8.2 Bet, unproven
+
+- Buyers pay for the rerun guarantee, not only the clip.
+- The output passes the owner's eye.
+- $300 clears.
+- The campaign-run buying motion exists.
+
+### 8.3 On "many takes"
+
+Expected. The first filtergraph will not be right. That is not a failure of the approach — it is the approach. Each layer has a named physical target and a fixed seed, so a take is one number changed and one rerun compared. Takes are cheap and reversible specifically because the recipe is deterministic. The gate stays the owner's eyes, not a passing test.
+
+## 9. Competition — reframe and honest limit
+
+The Resolve power user is not the competition; they are the *substitute*. The buyer either does it themselves in Resolve, uses a $6 app, or hires us. We win when doing it themselves costs more time than $300 is worth. We lose to a Resolve god — do not sell to that person.
+
+Confirmed categories are in §1: Rarevision $5.99, Dazz Cam, E240 $14.99, plugins $25–$89, agencies from $10k. The search found no dedicated per-spot pass at $200–$500, but absence in one search is not proof of an empty market. That claim is weak until the first ten jobs test it.
+
+Honest answer to "nothing is brand new": correct. The look, the tools and the demand all exist. What is being attempted is a position and a guarantee, not an invention. That is a legitimate business and a fragile one; the fragility is why the proof clip comes first.

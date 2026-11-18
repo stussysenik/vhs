@@ -13,6 +13,9 @@ Mutable. Rewritten in place. Source of truth: `JOURNAL.md`.
 - Landscape verdict: cheap apps own $6–$50; agencies start at $10k; the $200–$500 deterministic finishing pass is the gap. AI fatigue is a tailwind.
 - Edge/alpha recorded in `docs/business.md` §4: long reproducibility, physical placement, client footage, AI fatigue; short the global overlay. Moat is the guarantee + campaign lock-in, not the texture.
 - Black Friday plan in `docs/business.md` §5: buy reference camcorder + VCR + one 8TB SSD (~$1,110–$1,290). Do not buy blank tape, GPU, or a render farm. Compute watch price: M4 Mac mini $649.
+- Distribution: self-serve web URL before native app — `docs/business.md` §6. App store is acquisition, URL is not. Expo shell stays, container changes.
+- Design communication in `docs/business.md` §7; slogan candidate "Your footage, finished in 1993." untested.
+- Confidence ledger in `docs/business.md` §8: physics/toolchain/demand known; price, buyer payoff, look and run-motion are bets. Many takes expected.
 - Expo: later, after service proof. Scaffold with `npx --yes @expo/agent-cli@latest new <directory>`.
 
 ## Tasks
@@ -52,6 +55,11 @@ Append-only, dated. A tick is a claim — never build on an unchecked box.
 - [x] Synthesize the edge/alpha bet — written to `docs/business.md` §4.
 - [x] Write dated Black Friday procurement plan — `docs/business.md` §5.
 - [ ] Validate the alpha with the first ten paid jobs (doubles as the price test).
+
+### 2026-11-18 — productize and distribution
+
+- [x] Write distribution ladder, design communication and confidence ledger — `docs/business.md` §6–§9.
+- [ ] Slogan copy — test "Your footage, finished in 1993." against the first ten buyers.
 
 ## Review
 

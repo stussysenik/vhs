@@ -51,3 +51,9 @@ Three Wikimedia Commons clips: 1993 Panasonic NV-S6 tape footage (strongest peri
 `docs/business.md` §4 and §5. The bet: long reproducibility, physical artifact placement, the client's own footage and AI fatigue; short the global overlay. The moat is the byte-identical rerun guarantee plus campaign-run lock-in, not the texture — the look is copyable in a weekend, the guarantee is not. Chose this because three of four legs are structural, which is what makes it defensible. Rejected path: competing on the look alone.
 
 Procurement: buy one reference VHS-C camcorder, one VCR and one 8TB SSD (~$1,110–$1,290), all dated deals. Rejected blank tape in bulk (inventory for a physical-product business, plus NOS degradation and storage risk), GPU, and a render farm (no throughput constraint at zero customers). Compute watch price is the $649 M4 Mac mini; $0 now. This is a service buying capacity and credibility, not stock.
+
+## 2026-11-18 — distribution, communication, confidence
+
+`docs/business.md` §6–§9. Re-ordered the ladder: proof clip → manual service → self-serve web URL → optional native app. Revised earlier "Expo later" toward **web before native**: an app store is an acquisition problem, a URL is not. The four-step Expo shell is unchanged; only the container moves. This supersedes any reading of §2.2 that put native first.
+
+Reframed the Resolve question: the power user is the substitute, not the competitor. We win when DIY costs more than the price; we do not sell to that person. Recorded a confidence ledger separating known facts from unproven bets, and stated plainly that nothing here is new technology — the bet is position and guarantee. Slogan "Your footage, finished in 1993." proposed as untested copy. Expected many takes; deterministic reruns are what make them cheap.
