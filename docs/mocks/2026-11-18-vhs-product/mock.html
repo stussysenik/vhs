@@ -1,438 +1,640 @@
 <!doctype html>
-<!-- THROWAWAY MOCK. Question: "What should the full /vhs product look like?" Three variants of the site + app flow, switchable via ?variant=. No backend. All job data fabricated. -->
-<html lang="en">
+<!-- THROWAWAY MOCK — the full /vhs idea: pitch + UI + technicals, light mode default. No backend; all job data fabricated. -->
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>/vhs — product mock</title>
-<link rel="stylesheet" href="../../../apps/web/src/tokens.css">
+<title>/vhs — the full idea</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--color-surface);color:var(--color-text);font-size:var(--text-body)}
-  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-  img{display:block;max-width:100%}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  .muted{color:var(--color-muted)}
-  .state{color:var(--color-state)}
-  .proto{position:fixed;top:0;left:0;right:0;height:20px;background:var(--color-state);color:#0e0e0e;z-index:90;text-align:center;letter-spacing:.08em;font:11px/20px ui-monospace,monospace}
-  .page{padding-top:20px;min-height:100vh;padding-bottom:64px}
-  .switcher{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:95;display:flex;align-items:center;background:#ededed;color:#0e0e0e;border-radius:999px;box-shadow:0 4px 24px #000;font:11px/28px ui-monospace,monospace}
-  .switcher button{width:30px;height:28px;text-align:center}
-  .switcher button:hover{background:#d8a13a}
-  .switcher .lab{min-width:184px;text-align:center;padding:0 8px;border-left:1px solid #bbb;border-right:1px solid #bbb}
-  .switcher .pm{margin-left:6px}
-  .note{color:var(--color-state);font:11px/1.5 ui-monospace,monospace;min-height:16px}
+:root{
+  --paper:#f6f4ee; --panel:#fffef9; --ink:#1c1b17; --muted:#6f6d63;
+  --line:#dedad0; --line-soft:#eae7dd; --accent:#b4611a; --accent-soft:#f1e3d1;
+  --code-bg:#efece2; --shadow:0 1px 2px rgba(28,27,23,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+[data-theme="dark"]{
+  --paper:#0e0e0e; --panel:#161616; --ink:#ededed; --muted:#8a8a8a;
+  --line:#2a2a2a; --line-soft:#202020; --accent:#d8a13a; --accent-soft:#2a2113;
+  --code-bg:#161616; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.mono{font-family:var(--mono)}
+.serif{font-family:var(--serif)}
+.muted{color:var(--muted)}
+.acc{color:var(--accent)}
+section{scroll-margin-top:56px}
 
-  /* ---------- A — THE CONSOLE : dense tool, 60/30/10 ---------- */
-  .console .head{height:32px;display:flex;align-items:center;gap:16px;padding:0 var(--space-2);border-bottom:1px solid var(--color-line);font:11px/1 ui-monospace,monospace}
-  .console .head .mark{font-weight:700;letter-spacing:.14em}
-  .console .head .sp{flex:1}
-  .console .head button{padding:4px 8px;border:1px solid transparent;color:var(--color-muted)}
-  .console .head button.on{color:var(--color-text);border-color:var(--color-line);background:var(--color-raised)}
-  .console .wrap{max-width:1240px;margin:0 auto;padding:12px var(--space-2)}
-  .console .hero{display:grid;grid-template-columns:60fr 30fr;gap:24px;border-bottom:1px solid var(--color-line);padding-bottom:16px}
-  .console h1{font:14px/1.4 ui-monospace,monospace;margin:0 0 8px;letter-spacing:.04em}
-  .console .lede{color:var(--color-muted);max-width:52ch;line-height:1.6}
-  .console .cta{display:inline-block;margin-top:16px;padding:6px 10px;border:1px solid var(--color-state);color:var(--color-state);font:11px/1 ui-monospace,monospace;letter-spacing:.08em}
-  .console .cta:hover{background:var(--color-state);color:#0e0e0e}
-  .console .facts{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--color-line)}
-  .console .fact{padding:8px 8px 0 0;border-right:1px solid var(--color-line)}
-  .console .fact b{display:block;font:11px/1 ui-monospace,monospace;color:var(--color-state)}
-  .console .fact span{color:var(--color-muted)}
-  .console .pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
-  .console figure{margin:0;border:1px solid var(--color-line);background:var(--color-panel)}
-  .console figure img{width:100%;height:118px;object-fit:cover;filter:grayscale(1)}
-  .console figcaption{padding:4px 6px;font:11px/1.4 ui-monospace,monospace;color:var(--color-muted);border-top:1px solid var(--color-line)}
-  .console .work{display:grid;grid-template-columns:60fr 30fr;gap:24px;margin-top:16px}
-  .console .tabs{display:flex;border-bottom:1px solid var(--color-line);margin-bottom:12px}
-  .console .tabs button{padding:6px 10px;color:var(--color-muted);border-bottom:2px solid transparent}
-  .console .tabs button.on{color:var(--color-text);border-bottom-color:var(--color-state)}
-  .console .row{min-height:24px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--color-line);padding:0 4px;font:11px/1 ui-monospace,monospace}
-  .console .row .k{color:var(--color-muted);min-width:64px}
-  .console .choices{display:flex;flex-direction:column;border:1px solid var(--color-line)}
-  .console .choice{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 8px;border-bottom:1px solid var(--color-line);text-align:left}
-  .console .choice:last-child{border-bottom:0}
-  .console .choice:hover{background:var(--color-raised)}
-  .console .choice.on{background:var(--color-raised);box-shadow:inset 2px 0 var(--color-state)}
-  .console .choice img{width:56px;height:40px;object-fit:cover;filter:grayscale(1)}
-  .console .choice .d{display:flex;flex-direction:column;gap:3px}
-  .console .choice .t{font:11px/1 ui-monospace,monospace;letter-spacing:.04em}
-  .console .choice .s{font:11px/1 ui-monospace,monospace;color:var(--color-muted)}
-  .console .bar{height:6px;background:var(--color-panel);border:1px solid var(--color-line)}
-  .console .bar i{display:block;height:100%;background:var(--color-state)}
-  .console .log{border:1px solid var(--color-line);background:var(--color-panel);padding:8px;font:11px/1.7 ui-monospace,monospace;color:var(--color-muted)}
-  .console .status{position:fixed;bottom:0;left:0;right:0;height:24px;border-top:1px solid var(--color-line);background:var(--color-surface);display:flex;align-items:center;gap:16px;padding:0 var(--space-2);font:11px/1 ui-monospace,monospace;color:var(--color-muted);z-index:80}
+/* banner + topbar */
+.banner{position:fixed;top:0;left:0;right:0;height:22px;background:var(--accent);color:#fff;z-index:60;text-align:center;font:11px/22px var(--mono);letter-spacing:.1em}
+.topbar{position:fixed;top:22px;left:0;right:0;height:38px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:59;display:flex;align-items:center;padding:0 24px;gap:24px}
+.topbar .mark{font:700 13px/1 var(--mono);letter-spacing:.14em}
+.topbar .rec{display:flex;align-items:center;gap:6px;font:10px/1 var(--mono);color:var(--muted);letter-spacing:.1em}
+.topbar .rec i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.topbar nav{display:flex;gap:18px;margin-left:auto;font:11px/1 var(--mono)}
+.topbar nav a{color:var(--muted);padding:4px 0;border-bottom:2px solid transparent}
+.topbar nav a:hover{color:var(--ink)}
+.topbar .theme{font:11px/1 var(--mono);border:1px solid var(--line);padding:5px 8px;border-radius:3px;color:var(--muted)}
+.topbar .theme:hover{border-color:var(--accent);color:var(--accent)}
 
-  /* ---------- B — THE EDITORIAL : magazine spread ---------- */
-  .editorial .head{display:flex;align-items:baseline;justify-content:space-between;padding:20px 32px 0;font:11px/1 ui-monospace,monospace;letter-spacing:.1em}
-  .editorial .head button{color:var(--color-muted);margin-left:16px}
-  .editorial .head button.on{color:var(--color-state)}
-  .editorial .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
-  .editorial h1{font:400 clamp(38px,5.4vw,72px)/1.02 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.02em;margin:56px 0 20px;max-width:14ch}
-  .editorial h1 em{font-style:italic;color:var(--color-state)}
-  .editorial .deck{font:400 16px/1.6 "Iowan Old Style",Palatino,Georgia,serif;color:var(--color-muted);max-width:56ch;margin:0 0 40px}
-  .editorial .cta{font:400 17px/1.2 "Iowan Old Style",Palatino,Georgia,serif;color:var(--color-state);border-bottom:1px solid var(--color-state);padding-bottom:3px}
-  .editorial .sec{display:grid;grid-template-columns:64px 1fr;gap:24px;border-top:1px solid var(--color-line);padding:20px 0}
-  .editorial .num{font:11px/1 ui-monospace,monospace;color:var(--color-state);padding-top:4px}
-  .editorial .sec h2{font:400 22px/1.2 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 8px}
-  .editorial .sec p{margin:0;color:var(--color-muted);max-width:62ch;line-height:1.7}
-  .editorial .spread{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 32px}
-  .editorial figure{margin:0}
-  .editorial figure img{width:100%;height:300px;object-fit:cover;filter:grayscale(1)}
-  .editorial figcaption{font:11px/1.5 ui-monospace,monospace;color:var(--color-muted);padding-top:6px;border-top:1px solid var(--color-line);margin-top:6px}
-  .editorial .bigstep{font:400 120px/1 "Iowan Old Style",Palatino,Georgia,serif;color:var(--color-raised)}
-  .editorial .flowrow{display:grid;grid-template-columns:120px 1fr;gap:32px;align-items:start;padding:32px 0;border-bottom:1px solid var(--color-line)}
-  .editorial .flowrow h3{font:400 28px/1.1 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 12px}
-  .editorial .flowrow p{color:var(--color-muted);max-width:60ch;line-height:1.7;margin:0 0 16px}
-  .editorial .linkrow{display:flex;flex-wrap:wrap;gap:16px}
-  .editorial .linkrow button{font:11px/1 ui-monospace,monospace;border-bottom:1px solid var(--color-line);padding-bottom:4px;color:var(--color-muted)}
-  .editorial .linkrow button.on{color:var(--color-state);border-color:var(--color-state)}
+/* layout */
+.rail{position:fixed;top:96px;left:24px;width:120px;z-index:50}
+.rail a{display:flex;gap:8px;align-items:baseline;padding:5px 0;font:11px/1 var(--mono);color:var(--muted)}
+.rail a span{color:var(--line)}
+.rail a:hover,.rail a.on{color:var(--accent)}
+.rail a.on span{color:var(--accent)}
+main{margin-left:168px;padding:22px 48px 80px 24px;max-width:1200px}
+.chapter{border-top:1px solid var(--line);padding:56px 0 64px}
+.chapter:first-child{border-top:0;padding-top:72px}
+.kicker{font:11px/1 var(--mono);letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+h1{font:400 clamp(44px,6vw,84px)/1.02 var(--serif);letter-spacing:-.025em;margin:0 0 24px;max-width:13ch}
+h1 em{font-style:italic;color:var(--accent)}
+h2{font:400 34px/1.15 var(--serif);letter-spacing:-.01em;margin:0 0 12px}
+h3{font:600 12px/1.3 var(--sans);letter-spacing:.02em;margin:0 0 6px}
+p{margin:0 0 14px}
+.lede{font:400 18px/1.6 var(--serif);color:var(--muted);max-width:60ch}
+.cta-row{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{font:12px/1 var(--mono);letter-spacing:.06em;border:1px solid var(--ink);padding:10px 14px;border-radius:3px}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:3px;margin-top:44px;background:var(--panel)}
+.facts div{flex:1;min-width:150px;padding:14px 16px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font:12px/1 var(--mono);color:var(--accent);margin-bottom:6px}
+.facts span{font:12px/1.4 var(--muted)}
 
-  /* ---------- C — THE MACHINE ROOM : process + proof ---------- */
-  .machine .head{height:32px;display:flex;align-items:center;gap:16px;padding:0 var(--space-2);border-bottom:1px solid var(--color-line);font:11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
-  .machine .head .sp{flex:1}
-  .machine .head button{color:var(--color-muted);text-transform:uppercase}
-  .machine .head button.on{color:var(--color-state)}
-  .machine .wrap{max-width:1240px;margin:0 auto;padding:12px var(--space-2)}
-  .machine .title{font:11px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--color-state);margin:12px 0 4px}
-  .machine h1{font:400 26px/1.2 ui-monospace,monospace;margin:0 0 20px;letter-spacing:-.02em}
-  .machine .conveyor{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--color-line)}
-  .machine .cell{padding:10px;min-height:168px;border-right:1px solid var(--color-line);background:var(--color-panel)}
-  .machine .cell:last-child{border-right:0}
-  .machine .cell.on{background:var(--color-raised);box-shadow:inset 0 2px var(--color-state)}
-  .machine .cell .hd{display:flex;justify-content:space-between;align-items:center;font:11px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--color-muted);text-transform:uppercase}
-  .machine .cell .hd i{width:6px;height:6px;border-radius:50%;background:var(--color-line)}
-  .machine .cell.on .hd i{background:var(--color-state)}
-  .machine .cell .body{margin-top:12px;font:11px/1.6 ui-monospace,monospace;color:var(--color-muted)}
-  .machine .cell .body b{color:var(--color-text);font-weight:400}
-  .machine .cell img{width:100%;height:64px;object-fit:cover;filter:grayscale(1);margin-top:8px}
-  .machine .hash{margin-top:12px;border:1px solid var(--color-line);display:grid;grid-template-columns:repeat(3,1fr)}
-  .machine .hash div{padding:8px;border-right:1px solid var(--color-line)}
-  .machine .hash div:last-child{border:0}
-  .machine .hash span{display:block;color:var(--color-muted);font:11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
-  .machine .hash b{font:12px/1 ui-monospace,monospace;color:var(--color-state);font-weight:400}
-  .machine table{width:100%;border-collapse:collapse;margin-top:12px;font:11px/1 ui-monospace,monospace}
-  .machine th,.machine td{text-align:left;padding:0 8px;height:24px;border-bottom:1px solid var(--color-line)}
-  .machine th{color:var(--color-muted);font-weight:400;text-transform:uppercase;letter-spacing:.08em}
-  .machine .log{margin-top:12px;border:1px solid var(--color-line);background:var(--color-panel);padding:8px;font:11px/1.7 ui-monospace,monospace;color:var(--color-muted)}
-  .machine .log b{color:var(--color-state);font-weight:400}
-  .machine .controls{display:flex;gap:16px;margin-top:12px;font:11px/1 ui-monospace,monospace}
-  .machine .controls button{border-bottom:1px solid var(--color-line);padding-bottom:4px;color:var(--color-muted)}
-  .machine .controls button.on{color:var(--color-state);border-color:var(--color-state)}
+/* cards / grids */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.grid2>div{background:var(--panel);padding:22px}
+.grid2 p{color:var(--muted);font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 
-  /* ---------- PM OVERLAY ---------- */
-  .pmview{position:fixed;inset:20px 0 0 0;z-index:100;background:var(--color-surface);overflow:auto}
-  .pmview .inner{max-width:1120px;margin:0 auto;padding:24px var(--space-2) 80px}
-  .pmview .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--color-line);padding-bottom:12px;margin-bottom:20px;font:11px/1 ui-monospace,monospace;letter-spacing:.1em}
-  .pmview .hd button{color:var(--color-state)}
-  .pmview h2{font:400 22px/1.2 ui-monospace,monospace;margin:0 0 8px}
-  .pmview .sub{color:var(--color-muted);margin-bottom:24px;line-height:1.6}
-  .pmview .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-  .pmview section{border-top:1px solid var(--color-line);padding-top:10px;margin-bottom:20px}
-  .pmview h3{font:11px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--color-state);text-transform:uppercase;margin:0 0 10px}
-  .pmview p,.pmview li{color:var(--color-muted);line-height:1.7;margin:0 0 6px}
-  .pmview ul{margin:0;padding-left:16px}
-  .pmview .chain{display:flex;flex-wrap:wrap;gap:4px}
-  .pmview .chain span{border:1px solid var(--color-line);padding:4px 6px;font:11px/1 ui-monospace,monospace;color:var(--color-text)}
-  .pmview .chain span:nth-child(4){border-color:var(--color-state);color:var(--color-state)}
-  .pmview .kv{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;font:11px/1.5 ui-monospace,monospace}
-  .pmview .kv b{color:var(--color-text);font-weight:400}
-  .pmview .kv span{color:var(--color-muted)}
+/* frames */
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px;max-width:760px}
+figure{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:3px;overflow:hidden;box-shadow:var(--shadow)}
+figure img{width:100%;height:200px;object-fit:cover;filter:grayscale(1)}
+figcaption{padding:8px 10px;font:11px/1.3 var(--mono);letter-spacing:.04em;color:var(--muted);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+figcaption b{color:var(--accent);font-weight:400}
+
+/* ownership chain */
+.chain{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0}
+.chain span{border:1px solid var(--line);border-radius:3px;padding:8px 10px;font:11px/1 var(--mono);background:var(--panel)}
+.chain span.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.owngrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.owngrid>div{background:var(--panel);padding:14px}
+.owngrid b{font:11px/1 var(--mono);color:var(--accent)}
+.owngrid p{font-size:12px;color:var(--muted);margin:8px 0 0}
+.thesis{border-left:2px solid var(--accent);padding-left:18px;margin-top:28px;max-width:70ch;color:var(--muted)}
+
+/* product app */
+.app{display:grid;grid-template-columns:62fr 38fr;gap:18px;margin-top:8px}
+.panel{border:1px solid var(--line);border-radius:3px;background:var(--panel);box-shadow:var(--shadow)}
+.panel>.hd{padding:10px 12px;border-bottom:1px solid var(--line);font:11px/1 var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between}
+.panel>.bd{padding:14px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 12px;font:11px/1 var(--mono);color:var(--muted);border-bottom:2px solid transparent;letter-spacing:.04em}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.choices{display:flex;flex-direction:column}
+.choice{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--line-soft);text-align:left;width:100%}
+.choice:last-child{border-bottom:0}
+.choice:hover{background:var(--accent-soft)}
+.choice.on{box-shadow:inset 3px 0 var(--accent);background:var(--accent-soft)}
+.choice img{width:64px;height:46px;object-fit:cover;filter:grayscale(1);border:1px solid var(--line)}
+.choice .t{font:12px/1.2 var(--mono)}
+.choice .s{font:11px/1 var(--mono);color:var(--muted)}
+.bar{height:7px;background:var(--code-bg);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.log{font:11px/1.8 var(--mono);color:var(--muted);background:var(--code-bg);border:1px solid var(--line);border-radius:3px;padding:10px}
+.log b{color:var(--accent);font-weight:400}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:7px 10px;font:11px/1.4 var(--mono)}
+.kv b{color:var(--muted);font-weight:400}
+.kv span{color:var(--ink)}
+.kv span.hot{color:var(--accent)}
+.note{font:11px/1.5 var(--mono);color:var(--accent);min-height:16px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font:11px/1.4 var(--mono)}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line-soft)}
+th{color:var(--muted);font-weight:400;text-transform:uppercase;letter-spacing:.06em}
+td.hot{color:var(--accent)}
+.btn.sm{padding:7px 10px}
+
+/* pipeline */
+.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:10px 0 26px}
+.stage{flex:1;min-width:120px;border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:12px}
+.stage b{display:block;font:11px/1.2 var(--mono);color:var(--accent);margin-bottom:6px}
+.stage span{font-size:12px;color:var(--muted)}
+.arrow{align-self:center;color:var(--line);font:14px/1 var(--mono)}
+.artgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.artgrid>div{background:var(--panel);padding:14px}
+.artgrid b{font:11px/1 var(--mono);color:var(--accent)}
+.artgrid p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.rules{margin-top:22px;border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:3px;background:var(--panel);padding:14px 16px}
+.rules li{font:12px/1.7 var(--mono);color:var(--muted);margin:2px 0}
+
+/* one-click magic */
+.magic{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.magic>div{background:var(--panel);padding:20px}
+.magic .lane-h{font:11px/1 var(--mono);letter-spacing:.1em;color:var(--accent);margin-bottom:16px;text-transform:uppercase}
+.magic .step{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line-soft)}
+.magic .step i{font:11px/1.5 var(--mono);color:var(--accent);font-style:normal}
+.magic .step b{display:block;font:600 13px/1.3 var(--sans)}
+.magic .step span{font-size:12px;color:var(--muted)}
+.promise{margin-top:24px;border:1px solid var(--accent);border-radius:3px;background:var(--accent-soft);padding:16px 18px;max-width:78ch}
+.promise b{font:11px/1 var(--mono);letter-spacing:.1em;color:var(--accent)}
+.promise p{margin:8px 0 0;font:400 17px/1.5 var(--serif)}
+
+/* proof */
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--code-bg);border:1px solid var(--line);border-radius:3px;padding:18px;margin:8px 0 22px;font:12px/1 var(--mono)}
+.eq .box{border:1px solid var(--line);background:var(--panel);padding:10px 12px;border-radius:3px}
+.eq .box b{color:var(--accent)}
+.eq .op{color:var(--muted)}
+.proofnote{border-left:2px solid var(--accent);padding-left:16px;color:var(--muted);max-width:70ch}
+
+/* architecture */
+.arch{display:flex;flex-direction:column;gap:0;margin:8px 0 24px}
+.node{border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:12px 14px;display:flex;gap:16px;align-items:baseline}
+.node b{font:11px/1 var(--mono);color:var(--accent);min-width:130px}
+.node span{font-size:13px;color:var(--muted)}
+.down{color:var(--line);text-align:center;font:14px/1.4 var(--mono)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font:10px/1 var(--mono);color:var(--muted);margin:2px 3px 2px 0}
+.pill.good{border-color:var(--accent);color:var(--accent)}
+
+/* plan */
+.gates{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.gate{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line-soft);background:var(--panel)}
+.gate:last-child{border-bottom:0}
+.gate b{font:12px/1 var(--mono);color:var(--accent)}
+.gate p{margin:0;font-size:13px}
+.gate .tag{font:10px/1 var(--mono);color:var(--muted);border:1px solid var(--line);padding:5px 7px;border-radius:3px}
+.risk li{font-size:13px;color:var(--muted);margin-bottom:6px}
+.honest{margin-top:26px;border:1px dashed var(--accent);border-radius:3px;padding:16px;background:var(--accent-soft);font:12px/1.7 var(--mono);color:var(--muted)}
+.honest b{color:var(--accent)}
+
+footer{border-top:1px solid var(--line);margin-left:168px;padding:28px 48px 40px 24px;max-width:1200px;color:var(--muted);font:11px/1.7 var(--mono)}
+footer img{width:140px;height:80px;object-fit:cover;filter:grayscale(1);border:1px solid var(--line);border-radius:3px;margin-top:12px}
+.frow{display:flex;gap:20px;flex-wrap:wrap}
+@media(max-width:900px){.rail{display:none}main,footer{margin-left:0;padding-left:20px;padding-right:20px}.app,.grid2,.two,.artgrid,.frames,.owngrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="proto">THROWAWAY MOCK — FABRICATED JOB DATA — NO BACKEND — NOT PRODUCTION</div>
-<main class="page" id="app"></main>
-<nav class="switcher" id="switcher"></nav>
+<div class="banner">THROWAWAY MOCK · FABRICATED JOB DATA · NO BACKEND · OWNER VISUAL GATE PENDING</div>
+<header class="topbar">
+  <span class="mark">/VHS</span>
+  <span class="rec"><i></i> HOSTED FINISHING SERVICE</span>
+  <nav>
+    <a href="#magic">ONE CLICK</a><a href="#foundation">FOUNDATION</a><a href="#idea">IDEA</a><a href="#ownership">OWNERSHIP</a><a href="#product">PRODUCT</a>
+    <a href="#pipeline">PIPELINE</a><a href="#proof">PROOF</a><a href="#architecture">SYSTEM</a><a href="#plan">PLAN</a>
+  </nav>
+  <button class="theme" id="theme">☾ DARK</button>
+</header>
+
+<div class="rail" id="rail">
+  <a href="#hero" class="on"><span>00</span> OVERVIEW</a>
+  <a href="#magic"><span>01</span> ONE CLICK</a>
+  <a href="#foundation"><span>02</span> FOUNDATION</a>
+  <a href="#idea"><span>03</span> IDEA</a>
+  <a href="#ownership"><span>04</span> OWNERSHIP</a>
+  <a href="#product"><span>05</span> PRODUCT</a>
+  <a href="#pipeline"><span>06</span> PIPELINE</a>
+  <a href="#proof"><span>07</span> PROOF</a>
+  <a href="#architecture"><span>08</span> SYSTEM</a>
+  <a href="#plan"><span>09</span> PLAN</a>
+</div>
+
+<main>
+
+<!-- 00 OVERVIEW -->
+<section id="hero" class="chapter">
+  <div class="kicker">/vhs — the full idea</div>
+  <h1>Your footage,<br>finished in <em>1993.</em></h1>
+  <p class="lede">Drop raw footage on one URL. One click finishes it into a 30-second, era-accurate VHS spot — fixed filtergraph, fixed seed, byte-identical on every run. You get a file, not a filter pack.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="#magic">SEE THE ONE CLICK →</a>
+    <a class="btn ghost" href="#foundation">HOW THE FOUNDATION HOLDS</a>
+  </div>
+  <div class="frames">
+    <figure><img src="../../../references/footage/frames/1993-lombard-f20.png" alt="source frame">
+      <figcaption><span>INPUT · 1993 NV-S6 · FRAME 20</span><b>SOURCE</b></figcaption></figure>
+    <figure><img src="../../../references/footage/frames/1993-lombard-f55.png" alt="target frame">
+      <figcaption><span>TARGET LOOK · SEED 123457</span><b>SIMULATED</b></figcaption></figure>
+  </div>
+  <div class="facts">
+    <div><b>123457</b><span>fixed noise seed</span></div>
+    <div><b>CPU ONLY</b><span>no GPU in final render</span></div>
+    <div><b>4:3 · 30s</b><span>one preset per spot</span></div>
+    <div><b>$0</b><span>until a customer pays</span></div>
+  </div>
+</section>
+
+<!-- 01 ONE CLICK -->
+<section id="magic" class="chapter">
+  <div class="kicker">01 — the one click</div>
+  <h2>One click. Then a finished spot.</h2>
+  <p class="lede">Everything below happens from a single action. The customer does one thing; the interface shows one thing; a fixed chain fires behind it. Here is the whole moment, split into three lanes.</p>
+  <div class="magic">
+    <div>
+      <div class="lane-h">01 · WHAT THE USER DOES</div>
+      <div class="step"><i>1</i><div><b>Drop the footage</b><span>Drag raw clips onto one URL. No account, no install, no settings.</span></div></div>
+      <div class="step"><i>2</i><div><b>Pick a preset</b><span>VHS first. Hi8 and MiniDV sit behind gates, not in the way.</span></div></div>
+      <div class="step"><i>3</i><div><b>Click Finish</b><span>One command. Then wait for a file — not a dashboard tour.</span></div></div>
+    </div>
+    <div>
+      <div class="lane-h">02 · WHAT THE INTERFACE SHOWS</div>
+      <div class="step"><i>1</i><div><b>Job accepted</b><span>A job id appears with status queued. That id is the contract.</span></div></div>
+      <div class="step"><i>2</i><div><b>Live state</b><span>queued → rendering → done. A frame counter and a progress bar.</span></div></div>
+      <div class="step"><i>3</i><div><b>File + hash</b><span>A download link and a sha256. Two runs, the same hash.</span></div></div>
+    </div>
+    <div>
+      <div class="lane-h">03 · WHAT FIRES BEHIND THE CLICK</div>
+      <div class="step"><i>1</i><div><b>Job written</b><span>Worker validates, writes a D1 row, returns 202 with an idempotency key.</span></div></div>
+      <div class="step"><i>2</i><div><b>Fixed render</b><span>Local FFmpeg 8.0.1 CLI. Pinned filtergraph, seed 123457, CPU only.</span></div></div>
+      <div class="step"><i>3</i><div><b>Proof + upload</b><span>Hash compared, owner eye on the look, file written to R2 for download.</span></div></div>
+    </div>
+  </div>
+  <div class="promise">
+    <b>THE PROMISE</b>
+    <p>Same footage in, same file out — every time. The click is simple because the chain behind it is fixed, pinned and never tuned per job.</p>
+  </div>
+</section>
+
+<!-- 02 FOUNDATION -->
+<section id="foundation" class="chapter">
+  <div class="kicker">02 — the foundation / transparent</div>
+  <h2>What is real, and what is still a decision.</h2>
+  <p class="lede">This is a foundation, not a finished product. Here is exactly what exists, what does not, what is locked, and what is still open. Nothing is hidden behind a demo.</p>
+  <div class="grid2">
+    <div>
+      <h3>EXISTS NOW</h3>
+      <p class="muted" style="font-size:13px">A written offer, two architecture decisions, a free-surface cost model, a job contract, a fixed render design, and this mock. Real 1993 reference frames stand in for client footage.</p>
+      <div style="margin-top:10px"><span class="pill good">ADR-001 MONOREPO</span><span class="pill good">ADR-002 FREE CLOUDFLARE</span><span class="pill good">JOB CONTRACT</span><span class="pill good">REFERENCE FRAMES</span></div>
+    </div>
+    <div>
+      <h3>DOES NOT EXIST YET</h3>
+      <p class="muted" style="font-size:13px">No running API, no D1 rows, no queue, no container, no golden-master hash, no proof clip, no price, no paying customer. Every job id and hash in this mock is fabricated.</p>
+      <div style="margin-top:10px"><span class="pill">NO BACKEND</span><span class="pill">NO RENDER</span><span class="pill">NO HASH PROOF</span><span class="pill">NO PROOF CLIP</span></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:18px">
+    <div>
+      <h3>LOCKED DECISIONS</h3>
+      <div class="rules" style="margin-top:0">
+        <ul>
+          <li>— CPU-only deterministic render; no GPU in the final path.</li>
+          <li>— Fixed filtergraph and seed 123457; no per-job tuning.</li>
+          <li>— Free Cloudflare surface: Pages, one Worker, D1, R2.</li>
+          <li>— VHS first, Hi8 second, MiniDV third; 30s, 4:3, one preset.</li>
+          <li>— No app code before the proof clip passes owner review.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h3>OPEN DECISIONS</h3>
+      <ul class="risk" style="margin-top:4px">
+        <li>Price — $300 launch is a recommendation, not approved.</li>
+        <li>Container move — only after hash parity plus paying demand.</li>
+        <li>CRT layer — optional, behind a buyer question.</li>
+        <li>Hosting alternative — reopen only if free tiers break.</li>
+      </ul>
+      <div class="thesis" style="margin-top:18px">Locked decisions are the floor, not the ceiling. Each one was chosen to keep the first dollar and the first render cheap and reversible.</div>
+    </div>
+  </div>
+  <div class="honest" style="margin-top:22px"><b>Why this foundation.</b> It is the smallest thing that can carry the guarantee. A pure render core gives repeatable output; a free hosted surface gives a public URL at $0; one job contract ties them together. <b>What would change it.</b> A paying customer who needs throughput the Mac cannot give — that is the only trigger to move the render into a container and spend the first $5/month.</div>
+</section>
+
+<!-- 03 IDEA -->
+<section id="idea" class="chapter">
+  <div class="kicker">03 — the idea</div>
+  <h2>Period texture is easy to fake once. Hard to reproduce.</h2>
+  <p class="lede">The product is not the look. The look is a commodity — anyone can run a filter. The product is the promise that the next spot matches the last one, byte for byte.</p>
+  <div class="grid2" style="margin-top:32px">
+    <div><h3>THE PROBLEM</h3><p>Period texture gets faked by hand. Every render drifts a little. A second cut never quite matches the first, so "authentic" becomes a matter of opinion — and another round of notes.</p></div>
+    <div><h3>THE OFFER</h3><p>One 30-second spot, graded and degraded through a fixed VHS chain. Deterministic output proven by a hash. Delivered as a downloadable file, not a plugin or a preset pack.</p></div>
+    <div><h3>THE BUYER</h3><p>Agencies and brand teams who need 1993 tape on screen, and need next month's cut to match this month's. They buy certainty more than they buy grain.</p></div>
+    <div><h3>WHY NOW</h3><p>Deterministic, cheap, CPU-only rendering is finally boring. A fixed FFmpeg filtergraph with a pinned seed makes reproducibility a technical footnote, not a research project.</p></div>
+  </div>
+  <div class="thesis"><b>The product is the guarantee.</b> The texture can be copied. Reproducibility cannot. The sale is the promise that run two equals run one — and one person owning the whole chain is what makes that promise hold.</div>
+</section>
+
+<!-- 02 OWNERSHIP -->
+<section id="ownership" class="chapter">
+  <div class="kicker">04 — end-to-end ownership</div>
+  <h2>One person owns the whole chain.</h2>
+  <p class="lede">No handoffs, no agency, no vendor to blame. The person who sells the spot is the person who renders it. That is the product-management bet — and the reason the guarantee can exist at all.</p>
+  <div class="chain">
+    <span>OFFER</span><span>INTAKE</span><span>CONTRACT</span><span class="hot">RENDER</span>
+    <span>PROOF</span><span>DELIVERY</span><span>PRICE</span><span>REPEAT</span>
+  </div>
+  <div class="owngrid">
+    <div><b>OFFER → INTAKE</b><p>One public URL states the offer. A job is the only input: source file plus preset. No account, no install.</p></div>
+    <div><b>CONTRACT → RENDER</b><p>A job row is the contract. Fixed filters and seed turn it into one CPU command with one output.</p></div>
+    <div><b>PROOF → DELIVERY</b><p>The hash proves the run; the owner eye proves the look. Then a file, not a dashboard tour.</p></div>
+    <div><b>PRICE → REPEAT</b><p>Price sits at the point of value, after proof. The second booking is the real product.</p></div>
+  </div>
+  <div class="thesis">End-to-end ownership is not a nice-to-have here. A guarantee with a seam in it breaks at the seam. Owning offer through repeat removes every seam the promise would have to cross.</div>
+</section>
+
+<!-- 03 PRODUCT -->
+<section id="product" class="chapter">
+  <div class="kicker">05 — the product / operator console</div>
+  <h2>The interface, end to end.</h2>
+  <p class="lede">The customer sees one URL and one file. The operator sees a job queue and a four-step flow. Both are driven by the same job contract — the same statuses, the same hash.</p>
+  <div class="app">
+    <div class="panel">
+      <div class="hd"><span>JOB FLOW</span><span id="flow-status">QUEUED</span></div>
+      <div class="bd">
+        <div class="tabs" id="tabs">
+          <button data-step="source" class="on">SOURCE</button>
+          <button data-step="preset">PRESET</button>
+          <button data-step="render">RENDER</button>
+          <button data-step="output">OUTPUT</button>
+          <button data-step="failed">FAIL PATH</button>
+        </div>
+        <div id="step-body" style="min-height:230px;margin-top:14px"></div>
+        <div class="note" id="app-note">&nbsp;</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="hd"><span>JOB INSPECTOR</span><span>job_7f3a</span></div>
+      <div class="bd">
+        <div class="kv">
+          <b>STATUS</b><span class="hot" id="i-status">queued</span>
+          <b>SOURCE</b><span id="i-source">1993 PANASONIC NV-S6</span>
+          <b>PRESET</b><span id="i-preset">VHS</span>
+          <b>SEED</b><span>123457</span>
+          <b>HASH</b><span class="hot" id="i-hash">—</span>
+          <b>RENDER</b><span>local CLI · FFmpeg 8.0.1</span>
+        </div>
+        <div style="margin-top:18px;font:11px/1 var(--mono);color:var(--muted);letter-spacing:.08em">JOB QUEUE</div>
+        <table style="margin-top:8px">
+          <thead><tr><th>JOB</th><th>PRESET</th><th>STATE</th></tr></thead>
+          <tbody>
+            <tr><td>job_7f3a</td><td>VHS</td><td class="hot" id="q-1">queued</td></tr>
+            <tr><td>job_6e29</td><td>VHS</td><td>done</td></tr>
+            <tr><td>job_5c11</td><td>HI8</td><td>done</td></tr>
+            <tr><td>job_4a08</td><td>VHS</td><td>failed</td></tr>
+          </tbody>
+        </table>
+        <div class="log" style="margin-top:14px">
+          <div>POST /api/jobs → 202 { job }</div>
+          <div>GET /api/jobs/:id → 200 { job }</div>
+          <div>idempotency key on create</div>
+          <div>one error shape for all failures</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 PIPELINE -->
+<section id="pipeline" class="chapter">
+  <div class="kicker">06 — the render pipeline / technical</div>
+  <h2>Artifacts placed by physics, not by noise.</h2>
+  <p class="lede">One artifact, one physical cause, one frame position. The chain is fixed and CPU-only. FFmpeg 8.0.1, a pinned filtergraph, and the <span class="mono acc">noise</span> seed <span class="mono acc">123457</span>.</p>
+  <div class="stages">
+    <div class="stage"><b>01 DECODE</b><span>source footage in</span></div><span class="arrow">→</span>
+    <div class="stage"><b>02 DEINTERLACE</b><span>field order fixed</span></div><span class="arrow">→</span>
+    <div class="stage"><b>03 GEOMETRY</b><span>4:3, fixed scale</span></div><span class="arrow">→</span>
+    <div class="stage"><b>04 COLOUR</b><span>BT.601 matrix</span></div><span class="arrow">→</span>
+    <div class="stage"><b>05 VHS ARTIFACTS</b><span>tape layer</span></div><span class="arrow">→</span>
+    <div class="stage"><b>06 ENCODE</b><span>one deterministic file</span></div>
+  </div>
+  <div class="artgrid">
+    <div><b>CHROMA BLEED</b><p>Limited chroma bandwidth. Horizontal colour smearing at high-contrast edges.</p></div>
+    <div><b>LUMA NOISE</b><p>Tape hiss. Fine grain in mid-tones, seeded at 123457 so it repeats exactly.</p></div>
+    <div><b>DROPOUT</b><p>Oxide loss. A brief horizontal tear at one named frame position.</p></div>
+    <div><b>HEAD SWITCHING</b><p>Rotary-head handoff. A noise band at the bottom of the frame.</p></div>
+    <div><b>TAPE JITTER</b><p>Mechanical wow and flutter. Slight horizontal line displacement.</p></div>
+    <div><b>LENS BLOOM</b><p>Source-coloured highlight spread. No red halation — colour comes from the source.</p></div>
+  </div>
+  <div class="rules">
+    <div style="font:11px/1 var(--mono);letter-spacing:.1em;color:var(--accent);margin-bottom:8px">LOCKED RULES</div>
+    <ul>
+      <li>— Tape before CRT. CRT is an optional layer behind a buyer question.</li>
+      <li>— One artifact, one physical cause, one frame position.</li>
+      <li>— No GPU anywhere in the final render path.</li>
+      <li>— Filtergraph and seed pinned in code; no per-job tuning.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 05 PROOF -->
+<section id="proof" class="chapter">
+  <div class="kicker">07 — determinism / proof</div>
+  <h2>Reproducibility is mechanical. Authenticity is human.</h2>
+  <p class="lede">A hash proves two runs match. It says nothing about whether the result looks like 1993. That judgment stays with the owner — and is never self-graded.</p>
+  <div class="eq">
+    <span class="box">SOURCE + <b>SEED 123457</b></span><span class="op">+</span>
+    <span class="box">FIXED FILTERGRAPH</span><span class="op">→</span>
+    <span class="box">sha256: <b>m0ck-4d2b91f7</b></span><span class="op">=</span>
+    <span class="box">SAME HASH AGAIN</span>
+  </div>
+  <div class="grid2">
+    <div><h3>THE GOLDEN MASTER</h3><p>Render the 2–3 second NV-S6 slice twice on the same build. Compare hashes. A match is gate G0. Cross-machine parity needs the same FFmpeg build on Mac and worker — verified before any client job.</p></div>
+    <div><h3>THE SMALLEST PROTOTYPE</h3><p>One 2–3s slice of the 1993 Panasonic NV-S6 clip. One VHS preset. One FFmpeg command. Seed 123457. One before/after still. It answers the look question in one session and fails cheap.</p></div>
+  </div>
+  <div class="proofnote" style="margin-top:24px">There is no full-reference metric for "looks like 1993 tape." The hash is binary evidence of repeatability only. The owner eye is the gate for everything the hash cannot see.</div>
+</section>
+
+<!-- 06 ARCHITECTURE -->
+<section id="architecture" class="chapter">
+  <div class="kicker">08 — system / technical</div>
+  <h2>One vendor for the free surface. Render stays on the Mac.</h2>
+  <p class="lede">Cloudflare Pages + one Worker + D1 + R2 cover the whole hosted path inside free tiers. The render is a local CLI until a paying customer needs throughput the Mac cannot give.</p>
+  <div class="arch">
+    <div class="node"><b>BROWSER</b><span>static Pages site — offer, intake, status, download link</span></div>
+    <div class="down">↓ upload</div>
+    <div class="node"><b>R2</b><span>source file and finished file — cheap object storage, free egress</span></div>
+    <div class="down">↓ POST /api/jobs</div>
+    <div class="node"><b>WORKER API</b><span>one worker — validate, write job row, return 202 with idempotency key</span></div>
+    <div class="down">↓ ledger</div>
+    <div class="node"><b>D1</b><span>one jobs table via Drizzle — status queued / rendering / done / failed</span></div>
+    <div class="down">↓ poll + claim</div>
+    <div class="node"><b>LOCAL CLI</b><span>FFmpeg 8.0.1 on this Mac — fixed filtergraph, seed 123457, CPU only</span></div>
+    <div class="down">↓ write output + mark done</div>
+    <div class="node"><b>R2 → DOWNLOAD</b><span>client polls GET /api/jobs/:id, gets the file when status is done</span></div>
+  </div>
+  <div class="two">
+    <div>
+      <h3>JOB CONTRACT</h3>
+      <table>
+        <tr><td>POST /api/jobs</td><td>create · 202 { job }</td></tr>
+        <tr><td>GET /api/jobs/:id</td><td>read · 200 { job }</td></tr>
+        <tr><td>GET /api/jobs</td><td>list · 200 [ job ]</td></tr>
+        <tr><td>status</td><td class="hot">queued | rendering | done | failed</td></tr>
+        <tr><td>errors</td><td>one shape, all failures</td></tr>
+      </table>
+      <div style="margin-top:14px">
+        <span class="pill good">PAGES</span><span class="pill good">WORKER</span><span class="pill good">D1</span>
+        <span class="pill good">R2</span><span class="pill good">DRIZZLE</span><span class="pill">NO TURSO</span>
+        <span class="pill">NO NEXT.JS</span><span class="pill">NO GPU</span>
+      </div>
+    </div>
+    <div>
+      <h3>COST / SPEND GATES</h3>
+      <table>
+        <tr><td>Workers</td><td>100k req/day · 10ms CPU</td></tr>
+        <tr><td>D1</td><td>5M reads · 100k writes · 5GB</td></tr>
+        <tr><td>R2</td><td>10 GB-month · free egress</td></tr>
+        <tr><td>Pages</td><td>500 builds / month</td></tr>
+        <tr><td>cost to G4</td><td class="hot">$0</td></tr>
+        <tr><td>first spend</td><td>Workers Paid $5/mo, only for a container</td></tr>
+      </table>
+      <p class="muted" style="font-size:12px;margin-top:12px">Rejected: Turso (joining Supabase, 2026-10-02), Neon/Postgres (one table needs no second vendor), Next.js on Cloudflare (adapter build with no payoff). Cloudflare Containers has no free tier.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 PLAN -->
+<section id="plan" class="chapter">
+  <div class="kicker">09 — plan / gates / economics</div>
+  <h2>A gate ladder, not a roadmap of hope.</h2>
+  <p class="lede">Each gate is binary and cheap. Nothing spends money or hardens code until the gate before it passes — and the visual gates belong to the owner.</p>
+  <div class="gates">
+    <div class="gate"><b>G0</b><p>Golden-master hash — seed 123457, two runs match</p><span class="tag">PENDING</span></div>
+    <div class="gate"><b>G1</b><p>One still — owner eye on the 1993 slice</p><span class="tag">PENDING</span></div>
+    <div class="gate"><b>G2</b><p>30-second clip — owner eye on the full spot</p><span class="tag">PENDING</span></div>
+    <div class="gate"><b>G3</b><p>Public URL, first ten jobs on the free surface</p><span class="tag">LOCKED</span></div>
+    <div class="gate"><b>G4</b><p>Container only after hash parity + paying demand</p><span class="tag">LOCKED</span></div>
+  </div>
+  <div class="two">
+    <div>
+      <h3>SCOPE CUTS</h3>
+      <p class="muted" style="font-size:13px"><b class="acc">v1</b> — VHS only, one preset, 30s, 4:3, web URL, CPU deterministic.</p>
+      <p class="muted" style="font-size:13px"><b class="acc">v2</b> — Hi8 / VHS-C, optional CRT layer, batch jobs.</p>
+      <p class="muted" style="font-size:13px"><b class="acc">v3</b> — MiniDV / DV, native app over packages/shared. Never lead with MiniDV.</p>
+      <h3 style="margin-top:22px">METRICS</h3>
+      <div class="kv" style="font-size:11px">
+        <b>TIME</b><span>upload → download</span>
+        <b>HASH</b><span>match rate, target 100%</span>
+        <b>EYE</b><span>first-pass approval rate</span>
+        <b>REPEAT</b><span>second-booking rate</span>
+        <b>COST</b><span>per job, target $0 to G4</span>
+      </div>
+    </div>
+    <div>
+      <h3>RISKS</h3>
+      <ul class="risk">
+        <li>Price untested — $300 launch recommendation, not owner-approved.</li>
+        <li>Visual gate is owner-owned and never self-graded.</li>
+        <li>No git remote — push blocked until the owner adds one.</li>
+        <li>No client footage yet; real reference frames stand in.</li>
+        <li>Golden-master hash unverified between Mac and a future worker.</li>
+      </ul>
+      <h3 style="margin-top:22px">HONESTY</h3>
+      <div class="honest"><b>This is a mock.</b> No backend, no render, no queue. Every job id, hash, status and "target" frame is fabricated or a reference still. Download returns no file. The UI is real; the work behind it is not — yet.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="frow">
+    <div><b>/VHS</b> — hosted finishing service. Throwaway presentation mock, 2026-11-18. Branch <span class="acc">prototype/vhs-product</span>.</div>
+    <div>Source frames are real 1993 / 1994 reference footage. Finished look is simulated.</div>
+  </div>
+  <div class="frow" style="align-items:flex-end">
+    <div>REFERENCE IMAGES BEHIND THE PITCH</div>
+    <div><img src="../../../references/assets/vhs-cassette.jpg" alt="VHS cassette"></div>
+    <div><img src="../../../references/assets/vhs-recorder-camera-cassette.jpg" alt="VHS recorder"></div>
+    <div><img src="../../../references/assets/vhs-diagram.png" alt="VHS diagram"></div>
+  </div>
+</footer>
+
 <script>
-const F = '../../../references/footage/frames/';
-const SOURCES = [
-  { id:'nv-s6', label:'1993 PANASONIC NV-S6', frame:'1993-lombard-f20.png', note:'2–3s slice' },
-  { id:'pxl',   label:'1994 PXL-2000',       frame:'1994-pxl2000-f08.png', note:'clippets' },
-  { id:'vcr',   label:'VCR MECHANISM',       frame:'vcr-mechanism-f10.png', note:'study' }
+const F='../../../references/footage/frames/';
+const SOURCES=[
+  {id:'nv-s6',label:'1993 PANASONIC NV-S6',frame:'1993-lombard-f20.png'},
+  {id:'pxl',label:'1994 PXL-2000',frame:'1994-pxl2000-f08.png'},
+  {id:'vcr',label:'VCR MECHANISM',frame:'vcr-mechanism-f10.png'}
 ];
-const PRESETS = [
-  { id:'vhs', label:'VHS',           note:'first — default' },
-  { id:'hi8', label:'HI8 / VHS-C',   note:'second' },
-  { id:'dv',  label:'MINIDV / DV',   note:'third — behind gate' }
-];
-const ST = {
-  variant:'A', surface:'site', step:'source', source:'nv-s6', preset:'vhs',
-  status:'queued', progress:0, hash:null, pm:false, notice:''
-};
-let timer = null;
+const PRESETS=[{id:'vhs',label:'VHS'},{id:'hi8',label:'HI8 / VHS-C'},{id:'dv',label:'MINIDV / DV'}];
+const S={step:'source',source:'nv-s6',preset:'vhs',status:'queued',progress:0,hash:null,note:''};
+let timer=null;
+const src=()=>SOURCES.find(x=>x.id===S.source), pre=()=>PRESETS.find(x=>x.id===S.preset);
+const $=id=>document.getElementById(id);
 
-const src = () => SOURCES.find(s => s.id === ST.source);
-const pre = () => PRESETS.find(p => p.id === ST.preset);
-const params = new URLSearchParams(location.search);
-if (['A','B','C'].includes(params.get('variant'))) ST.variant = params.get('variant');
-if (['site','app'].includes(params.get('surface'))) ST.surface = params.get('surface');
-if (['source','preset','render','output','failed'].includes(params.get('step'))) {
-  ST.step = params.get('step');
-  if (ST.step === 'output'){ ST.status = 'done'; ST.hash = 'sha256:m0ck-123457-4d2b91f7'; }
-  if (ST.step === 'failed') ST.status = 'failed';
-  if (ST.step === 'render'){ ST.status = 'rendering'; ST.progress = 42; }
-}
-function syncUrlState(){
-  const u = new URL(location.href);
-  u.searchParams.set('step', ST.step);
-  if (ST.pm) u.searchParams.set('pm','1'); else u.searchParams.delete('pm');
-  try { history.replaceState(null, '', u); } catch (e) {}
-}
-if (params.get('pm') === '1') ST.pm = true;
-
-function urlSync(){
-  try {
-    const u = new URL(location.href);
-    u.searchParams.set('variant', ST.variant);
-    u.searchParams.set('surface', ST.surface);
-    history.replaceState(null, '', u);
-  } catch (e) { /* file:// may deny history writes; state still works */ }
-}
-function notice(t){ ST.notice = t; render(); }
-
-function goStep(step){
-  clearInterval(timer); timer = null;
-  ST.step = step;
-  if (step === 'render'){ ST.status = 'queued'; ST.progress = 0; ST.hash = null; }
-  ST.notice = '';
-  render();
-}
-function startRender(){
-  if (ST.status === 'rendering') return;
-  clearInterval(timer);
-  ST.step = 'render'; ST.status = 'rendering'; ST.progress = 0; ST.hash = null; ST.notice = '';
-  render();
-  timer = setInterval(() => {
-    ST.progress = Math.min(100, ST.progress + 7);
-    if (ST.progress >= 100){
-      clearInterval(timer); timer = null;
-      ST.status = 'done'; ST.step = 'output'; ST.hash = 'sha256:m0ck-123457-4d2b91f7';
-    }
-    if (ST.status === 'rendering') render();
-  }, 150);
-}
-
-/* ---- shared leaf content; layouts differ per variant ---- */
-function sourceChoices(){
-  return '<div class="choices">' + SOURCES.map(s =>
-    `<button class="choice ${ST.source===s.id?'on':''}" data-action="source" data-id="${s.id}">
-      <img src="${F}${s.frame}" alt=""><span class="d"><span class="t">${s.label}</span><span class="s">${s.note} · source frame</span></span></button>`
-  ).join('') + '</div>';
-}
-function presetChoices(){
-  return '<div class="choices">' + PRESETS.map(p =>
-    `<button class="choice ${ST.preset===p.id?'on':''}" data-action="preset" data-id="${p.id}">
-      <span class="d" style="padding:6px 8px"><span class="t">${p.label}</span><span class="s">${p.note}</span></span></button>`
-  ).join('') + '</div>';
-}
-function renderView(){
-  return `<div><div class="bar"><i style="width:${ST.progress}%"></i></div>
-    <div class="log" style="margin-top:8px">
-      <div>job ${ST.status} · seed 123457 · cpu only</div>
-      <div>filtergraph fixed · source ${src().label}</div>
-      <div>preset ${pre().label} · 4:3 · 30s</div>
-      <div>${ST.status==='rendering'?'frame '+Math.round(ST.progress*9)+'/900…':'awaiting start…'}</div>
-    </div></div>`;
-}
-function outputView(){
-  return `<div><div class="pair">
-      <figure><img src="${F}${src().frame}" alt="source frame"><figcaption>SOURCE · FRAME 20</figcaption></figure>
-      <figure><img src="${F}1993-lombard-f55.png" alt="simulated output"><figcaption>SIMULATED OUTPUT · NOT A RENDER</figcaption></figure>
-    </div>
-    <div class="row" style="margin-top:8px"><span class="k">HASH</span><span class="state mono">${ST.hash||'—'}</span></div>
-    <div class="row"><span class="k">STATUS</span><span>${ST.status}</span></div>
-    <button class="cta" data-action="download" style="margin-top:10px">DOWNLOAD SPOT</button></div>`;
-}
-function failedView(){
-  return `<div class="log"><div class="state">error · render_failed</div>
+function sourceChoices(){return '<div class="choices">'+SOURCES.map(s=>
+  `<button class="choice ${S.source===s.id?'on':''}" data-act="source" data-id="${s.id}">
+    <img src="${F}${s.frame}" alt=""><span><span class="t">${s.label}</span><br><span class="s">source frame · 4:3</span></span></button>`).join('')+'</div>';}
+function presetChoices(){return '<div class="choices">'+PRESETS.map(p=>
+  `<button class="choice ${S.preset===p.id?'on':''}" data-act="preset" data-id="${p.id}">
+    <span><span class="t">${p.label}</span><br><span class="s">${p.id==='vhs'?'first · default':p.id==='hi8'?'second':'third · behind gate'}</span></span></button>`).join('')+'</div>';}
+function renderView(){return `<div class="bar"><i style="width:${S.progress}%"></i></div>
+  <div class="log" style="margin-top:12px">
+    <div>job ${S.status} · seed 123457 · cpu only</div>
+    <div>filtergraph fixed · source ${src().label}</div>
+    <div>preset ${pre().label} · 4:3 · 30s</div>
+    <div>${S.status==='rendering'?'frame '+Math.round(S.progress*9)+'/900…':'awaiting start…'}</div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn primary sm" data-act="start">START SPOT</button>
+    <button class="btn ghost sm" data-act="fail">SIMULATE FAILURE</button></div>`;}
+function outputView(){return `<div class="frames" style="grid-template-columns:1fr 1fr;margin-top:0">
+    <figure><img src="${F}${src().frame}" alt=""><figcaption><span>SOURCE</span><b>FRAME 20</b></figcaption></figure>
+    <figure><img src="${F}1993-lombard-f55.png" alt=""><figcaption><span>SIMULATED OUTPUT</span><b>NOT A RENDER</b></figcaption></figure>
+  </div>
+  <div class="kv" style="margin-top:12px"><b>HASH</b><span class="hot">${S.hash||'—'}</span><b>STATUS</b><span>${S.status}</span></div>
+  <button class="btn primary sm" data-act="download" style="margin-top:14px">DOWNLOAD SPOT</button>`;}
+function failedView(){return `<div class="log"><div class="acc">error · render_failed</div>
     <div>exit 1 — simulated failure path</div><div>job remains retryable · no partial upload</div></div>
-    <button class="cta" data-action="retry" style="margin-top:10px">RETRY</button>`;
+  <button class="btn primary sm" data-act="retry" style="margin-top:14px">RETRY</button>`;}
+function body(){return S.step==='source'?sourceChoices():S.step==='preset'?presetChoices():S.step==='render'?renderView():S.step==='output'?outputView():failedView();}
+function renderApp(){
+  $('step-body').innerHTML=body();
+  $('app-note').textContent=S.note||'\u00a0';
+  $('i-status').textContent=S.status; $('i-source').textContent=src().label;
+  $('i-preset').textContent=pre().label; $('i-hash').textContent=S.hash||'—';
+  $('flow-status').textContent=S.status.toUpperCase(); $('q-1').textContent=S.status;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.step===S.step));
 }
-function stepBody(){
-  if (ST.step === 'source') return sourceChoices();
-  if (ST.step === 'preset') return presetChoices();
-  if (ST.step === 'render') return renderView();
-  if (ST.step === 'output') return outputView();
-  return failedView();
+function go(step){clearInterval(timer);timer=null;S.step=step;S.note='';
+  if(step==='render'){S.status='queued';S.progress=0;S.hash=null;}
+  renderApp();}
+function start(){
+  if(S.status==='rendering')return;
+  clearInterval(timer);S.step='render';S.status='rendering';S.progress=0;S.hash=null;S.note='';renderApp();
+  timer=setInterval(()=>{S.progress=Math.min(100,S.progress+7);
+    if(S.progress>=100){clearInterval(timer);timer=null;S.status='done';S.step='output';S.hash='sha256:m0ck-123457-4d2b91f7';}
+    renderApp();},150);
 }
-function tabs(kind){
-  const steps = ['source','preset','render','output'];
-  return '<div class="' + (kind==='linkrow'?'linkrow':'tabs') + '">' + steps.map(s =>
-    `<button class="${ST.step===s?'on':''}" data-action="step" data-step="${s}">${s.toUpperCase()}</button>`
-  ).join('') + '</div>';
-}
-function startBtn(){ return '<button class="cta" data-action="start">START SPOT</button>'; }
-function pair(){ return `<div class="pair">
-    <figure><img src="${F}1993-lombard-f20.png" alt="source video frame"><figcaption>INPUT · 1993 NV-S6 · FRAME 20</figcaption></figure>
-    <figure><img src="${F}1993-lombard-f55.png" alt="simulated finished frame"><figcaption>OUTPUT · SIMULATED · NOT A REAL RENDER</figcaption></figure>
-  </div>`; }
-function jobRows(){
-  return `<div class="row"><span class="k">JOB</span><span>job_7f3a</span></div>
-  <div class="row"><span class="k">STATUS</span><span class="${ST.status==='done'?'state':''}">${ST.status}</span></div>
-  <div class="row"><span class="k">SOURCE</span><span>${src().label}</span></div>
-  <div class="row"><span class="k">PRESET</span><span>${pre().label}</span></div>
-  <div class="row"><span class="k">SEED</span><span>123457</span></div>
-  <div class="row"><span class="k">HASH</span><span class="state">${ST.hash||'—'}</span></div>`;
-}
-function nav(kind){
-  return (kind==='linkrow'?'':'' ) +
-    `<button data-action="surface" data-s="site" class="${ST.surface==='site'?'on':''}">SITE</button>
-     <button data-action="surface" data-s="app" class="${ST.surface==='app'?'on':''}">APP</button>
-     <button data-action="pm">PM</button>`;
-}
-function noticeLine(){ return ST.notice ? `<div class="note">${ST.notice}</div>` : '<div class="note">&nbsp;</div>'; }
-
-/* ---- variant A — The Console ---- */
-function variantA(){
-  const head = `<header class="head"><span class="mark">/VHS</span><span class="muted">FINISHING SERVICE</span>
-    <span class="sp"></span>${nav('head')}</header>`;
-  if (ST.surface === 'site') return head + `<div class="wrap">
-    <div class="hero">
-      <div><h1>RAW FOOTAGE → 1993 TAPE</h1>
-        <p class="lede">One 30-second era-accurate spot per job. Fixed filtergraph, fixed seed, byte-identical output. Web URL only; no app, no GPU, no guesswork.</p>
-        ${startBtn()}
-        <div class="facts"><div class="fact"><b>01</b><span>VHS first</span></div><div class="fact"><b>02</b><span>seed 123457</span></div><div class="fact"><b>03</b><span>$0 until paid</span></div></div>
-      </div>
-      <div>${pair()}</div>
-    </div>
-    ${noticeLine()}
-    <div class="muted mono" style="margin-top:12px">OFFER / PROOF / PRICE / CONTACT · PAGES + WORKER + D1 + R2</div>
-  </div><div class="status"><span>SEED 123457</span><span>CPU ONLY</span><span>DETERMINISTIC</span><span class="sp" style="flex:1"></span><span>${ST.status}</span></div>`;
-  return head + `<div class="wrap">
-    <div class="work">
-      <div>${tabs('tabs')}${stepBody()}${noticeLine()}
-        ${ST.step==='render'?'<button class="cta" data-action="start">START SPOT</button><button class="cta" data-action="fail" style="margin-left:8px;border-color:var(--color-line);color:var(--color-muted)">SIMULATE FAILURE</button>':''}
-      </div>
-      <aside><div class="muted mono" style="margin-bottom:8px">JOB INSPECTOR</div>${jobRows()}</aside>
-    </div>
-  </div><div class="status"><span>QUEUE → RENDER → DELIVER</span><span>LOCAL CLI</span><span style="flex:1"></span><span>MOCK DATA</span></div>`;
-}
-
-/* ---- variant B — The Editorial ---- */
-function variantB(){
-  const head = `<header class="head"><span class="mono">/VHS</span><span>${nav('head')}</span></header><div class="wrap">`;
-  if (ST.surface === 'site') return head + `
-    <h1>Your footage,<br><em>finished in 1993.</em></h1>
-    <p class="deck">A finishing service for teams who need period texture they can reproduce. One spot, one preset, one hash that proves the next spot will match.</p>
-    <button class="cta" data-action="start">Request a finish →</button>
-    <div class="sec"><span class="num">01</span><div><h2>The offer</h2><p>Thirty seconds of client footage, graded and degraded through a fixed VHS chain. Delivered as a file, not a filter pack.</p></div></div>
-    <div class="spread">${pair()}</div>
-    <div class="sec"><span class="num">02</span><div><h2>The proof</h2><p>Seed 123457. One command. Render the same source twice and the hashes match. Authenticity stays a human judgment; reproducibility is mechanical.</p></div></div>
-    <div class="sec"><span class="num">03</span><div><h2>The sequence</h2><p>VHS first. Hi8 and VHS-C second. MiniDV last, behind a buyer question. No CRT layer until someone asks for it.</p></div></div>
-    ${noticeLine()}</div>`;
-  return head + `
-    <div class="flowrow"><div class="bigstep">${['01','02','03','04'][['source','preset','render','output'].indexOf(ST.step)]}</div>
-      <div><h3>${ST.step.toUpperCase()}</h3><p>${ST.step==='source'?'Choose the source frame. Upload arrives here later; today the mock uses real reference footage.':ST.step==='preset'?'One preset per spot. VHS leads.':ST.step==='render'?'Deterministic render: fixed filters, fixed seed, no GPU.':'Before and after. A hash proves the next run matches.'}</p>
-        ${stepBody()}${tabs('linkrow')}${noticeLine()}
-        ${ST.step==='render'?'<button class="cta" data-action="start">Request a finish →</button>':''}
-      </div></div></div>`;
-}
-
-/* ---- variant C — The Machine Room ---- */
-function variantC(){
-  const head = `<header class="head"><span>/VHS</span><span>FINISHING NODE</span><span class="sp"></span>${nav('head')}</header>`;
-  const steps = ['source','preset','render','output'];
-  const cells = steps.map((s,i) => {
-    const on = ST.step===s;
-    let body = '';
-    if (s==='source') body = `<b>${src().label}</b><br>${s==='source'&&ST.step===s?'selected':'reference'} · 4:3<br><img src="${F}${src().frame}" alt="">`;
-    if (s==='preset') body = `<b>${pre().label}</b><br>seed 123457<br>fixed filtergraph`;
-    if (s==='render') body = `<b>${ST.status}</b><br>${ST.progress}% · cpu only<br>no gpu · no network render`;
-    if (s==='output') body = `<b>${ST.hash||'—'}</b><br>30s · 4:3<br>download on done`;
-    return `<div class="cell ${on?'on':''}"><div class="hd"><span>0${i+1} ${s}</span><i></i></div><div class="body">${body}</div></div>`;
-  }).join('');
-  const hashStrip = `<div class="hash"><div><span>SEED</span><b>123457</b></div><div><span>FFMPEG</span><b>8.0.1</b></div><div><span>OUTPUT HASH</span><b>${ST.hash||'—'}</b></div></div>`;
-  if (ST.surface === 'site') return head + `<div class="wrap">
-    <div class="title">HOSTED FINISHING SERVICE</div><h1>RAW VIDEO IN. DETERMINISTIC VHS OUT.</h1>
-    <div class="conveyor">${cells}</div>${hashStrip}
-    <table><thead><tr><th>JOB</th><th>SOURCE</th><th>PRESET</th><th>STATUS</th><th>HASH</th></tr></thead>
-      <tbody><tr><td>job_7f3a</td><td>1993 NV-S6</td><td>VHS</td><td class="state">${ST.status}</td><td class="muted">${ST.hash||'pending'}</td></tr></tbody></table>
-    <div class="log"><div>POST /api/jobs → 202 { job }</div><div>GET /api/jobs/:id → 200 { job } · idempotency key on create</div><div>pages · worker · d1 · r2 · drizzle · <b>render local</b></div></div>
-    ${noticeLine()}</div>`;
-  return head + `<div class="wrap"><div class="title">JOB QUEUE / LOCAL CLI</div>
-    <div class="conveyor">${cells}</div>${hashStrip}
-    <div class="log"><div>&gt; claim queued job job_7f3a</div><div>&gt; pull source from r2</div><div>&gt; pipeline.build(preset=${pre().label}, seed=123457)</div><div>&gt; status ${ST.status} · progress ${ST.progress}%</div><div>&gt; ${ST.status==='done'?'hash '+ST.hash+' · upload done':'awaiting render…'}</div></div>
-    <div class="controls">${tabs('controls')}<button data-action="start">START</button><button data-action="fail">FAIL PATH</button></div>
-    ${noticeLine()}</div>`;
-}
-
-/* ---- PM breakdown : end-to-end ownership pitch ---- */
-function pmView(){
-  return `<div class="pmview"><div class="inner">
-    <div class="hd"><span>PRODUCT BRIEF — END-TO-END OWNERSHIP</span><button data-action="pm">CLOSE ✕</button></div>
-    <h2>/vhs — hosted finishing service</h2>
-    <p class="sub">One person owns the whole chain: offer, intake, contract, render, proof, delivery, price, repeat. No handoffs. The product is the guarantee, not the texture.</p>
-    <div class="grid"><div>
-      <section><h3>One line</h3><p>Client raw footage in. A deterministic 30-second era-accurate VHS spot out.</p></section>
-      <section><h3>Buyer / job</h3><p>Agencies and brand teams needing period texture with repeatable output. Job: make this look like 1993 tape, and make the next spot match exactly.</p></section>
-      <section><h3>Ownership chain</h3><div class="chain"><span>OFFER</span><span>INTAKE</span><span>CONTRACT</span><span>RENDER</span><span>PROOF</span><span>DELIVERY</span><span>PRICE</span><span>REPEAT</span></div></section>
-      <section><h3>Scope cuts</h3><ul>
-        <li>v1 — VHS only, one preset, 30s, 4:3, web URL, CPU deterministic</li>
-        <li>v2 — Hi8/VHS-C, optional CRT layer, batch</li>
-        <li>v3 — MiniDV, native app over packages/shared</li></ul></section>
-      <section><h3>System</h3><div class="kv"><b>SITE</b><span>static Pages</span><b>API</b><span>one Worker</span><b>LEDGER</b><span>D1 via Drizzle</span><b>FILES</b><span>R2</span><b>RENDER</b><span>local CLI until paid</span></div></section>
-    </div><div>
-      <section><h3>Gates</h3><ul>
-        <li>G0 — golden-master hash, seed 123457</li>
-        <li>G1 — one still, owner eye</li>
-        <li>G2 — 30-second clip, owner eye</li>
-        <li>G3 — public URL, first ten jobs</li>
-        <li>G4 — container after hash parity + paying demand</li></ul></section>
-      <section><h3>Metrics</h3><div class="kv"><b>TIME</b><span>upload → download</span><b>HASH</b><span>match rate, target 100%</span><b>EYE</b><span>first-pass approval rate</span><b>REPEAT</b><span>second-booking rate</span><b>COST</b><span>per job, target $0 to G4</span></div></section>
-      <section><h3>Risks</h3><ul>
-        <li>Price untested — $300 launch recommendation</li>
-        <li>Visual gate owner-owned, never self-graded</li>
-        <li>No git remote; push blocked on owner</li>
-        <li>No client footage yet; real frames stand in</li></ul></section>
-      <section><h3>Spend</h3><p>$0 now. $0 at first customer inside free tiers. First real spend is Workers Paid $5/mo, only when a container is needed. Hardware only after the clip passes.</p></section>
-      <section><h3>Contract</h3><p>POST /api/jobs, GET /api/jobs/:id, GET /api/jobs. Status queued|rendering|done|failed. One error shape. Idempotency key on create.</p></section>
-    </div></div>
-  </div></div>`;
-}
-
-function render(){
-  const app = document.getElementById('app');
-  app.className = 'page ' + ({A:'console',B:'editorial',C:'machine'})[ST.variant];
-  app.innerHTML = ST.pm ? pmView() : (ST.variant==='A'?variantA():ST.variant==='B'?variantB():variantC());
-  document.getElementById('switcher').innerHTML =
-    `<button data-action="prev" title="← previous variant">←</button>
-     <span class="lab">${ST.variant} — ${({A:'The Console',B:'The Editorial',C:'The Machine Room'})[ST.variant]} &nbsp; · &nbsp; ← → keys</span>
-     <button data-action="next" title="next variant →">→</button>
-     <button class="pm" data-action="pm">${ST.pm?'CLOSE PM':'PM BRIEF'}</button>`;
-  urlSync();
-  syncUrlState();
-}
-
-const order = ['A','B','C'];
-function cycle(delta){
-  ST.variant = order[(order.indexOf(ST.variant) + delta + order.length) % order.length];
-  render();
-}
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-action]');
-  if (!el) return;
-  const a = el.dataset.action;
-  if (a==='prev') cycle(-1);
-  else if (a==='next') cycle(1);
-  else if (a==='variant'){ ST.variant = el.dataset.v; render(); }
-  else if (a==='surface'){ ST.surface = el.dataset.s; render(); }
-  else if (a==='pm'){ ST.pm = !ST.pm; render(); }
-  else if (a==='step') goStep(el.dataset.step);
-  else if (a==='source'){ ST.source = el.dataset.id; ST.notice = 'source selected — '+src().label; render(); }
-  else if (a==='preset'){ ST.preset = el.dataset.id; ST.notice = 'preset selected — '+pre().label; render(); }
-  else if (a==='start') startRender();
-  else if (a==='fail'){ clearInterval(timer); timer=null; ST.status='failed'; ST.step='failed'; render(); }
-  else if (a==='retry') goStep('render');
-  else if (a==='download') notice('NO FILE — MOCK. RENDER IS SIMULATED.');
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='source'){S.source=el.dataset.id;S.note='source selected — '+src().label;renderApp();}
+  else if(a==='preset'){S.preset=el.dataset.id;S.note='preset selected — '+pre().label;renderApp();}
+  else if(a==='start')start();
+  else if(a==='fail'){clearInterval(timer);timer=null;S.status='failed';S.step='failed';renderApp();}
+  else if(a==='retry')go('render');
+  else if(a==='download'){S.note='NO FILE — MOCK. RENDER IS SIMULATED.';renderApp();}
 });
-document.addEventListener('keydown', e => {
-  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-  if (e.key === 'ArrowLeft') cycle(-1);
-  if (e.key === 'ArrowRight') cycle(1);
-  if (e.key === 'Escape' && ST.pm){ ST.pm = false; render(); }
+document.addEventListener('click',e=>{
+  const t=e.target.closest('#tabs button');if(t)go(t.dataset.step);
 });
-render();
+
+/* theme */
+const root=document.documentElement, tb=$('theme');
+function setTheme(t){root.setAttribute('data-theme',t);tb.textContent=t==='light'?'☾ DARK':'☀ LIGHT';
+  try{localStorage.setItem('vhs-theme',t);}catch(e){}}
+tb.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='light'?'dark':'light'));
+if(new URLSearchParams(location.search).get('theme')==='dark')setTheme('dark');
+else{let t='light';try{t=localStorage.getItem('vhs-theme')||'light';}catch(e){}setTheme(t);}
+
+/* chapter rail active state */
+const secs=[...document.querySelectorAll('main section')];
+const links=[...document.querySelectorAll('#rail a')];
+const obs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  const id=en.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+id));}});},
+  {rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>obs.observe(s));
+
+renderApp();
 </script>
 </body>
 </html>
