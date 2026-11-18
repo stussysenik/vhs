@@ -8,3 +8,10 @@ Append-only. One dated line per learning. A changed mind is a new line marking t
 2026-11-18 — Halation is a film-emulsion effect with no CCD equivalent; the period-accurate optics artifact is source-coloured lens bloom.
 2026-11-18 — Global noise is the generic filter look; real artifacts are signal-dependent and spatially structured, so each layer must be placed where physics puts it.
 2026-11-18 — No public evidence prices a dedicated $200–$500 per-30s finishing pass; tool prices and delivered-spot prices are not substitutes.
+2026-11-18 — VHS splits luminance (FM, 3.4 MHz sync tip) from chrominance (629.371 kHz colour-under); the two take different physical paths and must be filtered in separate layers.
+2026-11-18 — Head-switch noise is deterministic: it lands ~5–8 lines before vertical sync, so a fixed seeded band is more accurate than random noise.
+2026-11-18 — FFmpeg `noise` defaults to `all_seed=123457`; pinning that seed across jobs and machines makes output byte-identical — determinism is one number.
+2026-11-18 — Generational loss is cumulative: repeated light seeded passes model dubbing consistency better than one heavy filter.
+2026-11-18 — AI vintage guides independently conclude that believable analog needs interacting layers, not a single overlay — the competition's own documentation confirms the product thesis.
+2026-11-18 — The strongest willing-to-pay signal is a wedding photographer's note: couples pay extra for camcorder footage because "they want something to feel real," not because they want grain.
+2026-11-18 — Analog demand is measured, not anecdotal: ~2/3 of 13–39 use analog tech (YPulse), VHS player sales +47% on Tradera, Fortune calls it a $5B opportunity.

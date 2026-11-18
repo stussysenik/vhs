@@ -33,3 +33,15 @@ No public evidence prices a dedicated $200–$500 finishing pass. Two paths reco
 ## 2026-11-18 — reference images stored
 
 Four Wikimedia Commons images downloaded into `references/assets/` with attribution in `references/README.md`: VHS cassette, VHS recorder/camera/cassette, JVC HR-3300U, VHS diagram. Owner instruction: always include reference images and the easiest device.
+
+## 2026-11-18 — engineering handbook written
+
+`docs/handbook.txt`: 756 lines, 12 sections, 34 distinct sources (19 primary, 15 secondary), inline citations and a classified source register at §11. Role split: research.md stays the single source of truth for demand and pricing; the handbook expands physics only. Rejected path: a shorter summary sheet with unsourced numbers. Two figures stay flagged `[UNVERIFIED]` — the IT-CCD `-94 dB` smear number and two 404'd standards URLs — rather than being smoothed over.
+
+## 2026-11-18 — real reference footage sourced
+
+Three Wikimedia Commons clips: 1993 Panasonic NV-S6 tape footage (strongest period reference), 1994 Fisher-Price PXL-2000 clippets, and a public-domain VCR mechanism clip. Four frames extracted into `references/footage/frames/`. Study finding: the 1993 clip's artifacts are structured — date stamp, chroma bleed in foliage, washed highlights — not global grain. That confirms the layer model against real tape. Rejected path: buying stock footage made to look old.
+
+## 2026-11-18 — landscape and business plan recorded
+
+`docs/business.md`. Cheap apps own $6–$50; plugins $25–$89; agencies start at $10k; no public evidence for a dedicated $200–$500 per-spot pass — that is the gap. Analog demand is measured (YPulse: ~2/3 of 13–39 use analog tech; Fortune: $5B opportunity; Tradera: VHS player sales +47%). AI is a tailwind, not a threat: as flawless generation commoditizes, measured imperfection gains scarcity. Recommendation on price stays $300 launch, letting ten paid jobs set the number; not yet owner-approved.

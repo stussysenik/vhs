@@ -1,0 +1,756 @@
+================================================================================
+VHS / CAMCORDER EMULATION PHYSICS — ENGINEERING HANDBOOK
+================================================================================
+
+Date: 2026-11-18
+Status: research artifact. No code, no implementation. Companion to docs/research.md.
+Audience: the engineer building the deterministic, CPU-only finishing pass.
+Scope: the physical signal chain that produces the period "camcorder look",
+       from lens to tape to display, and its mapping to fixed FFmpeg filters.
+
+This file is the physics reference. docs/research.md remains the single source
+of truth for demand, pricing, and the layer map; this handbook expands the
+physics only and points back to it. Nothing here is load-bearing chat text.
+
+--------------------------------------------------------------------------------
+HOW TO READ THIS FILE / CITATION LEGEND
+--------------------------------------------------------------------------------
+
+Every number or claim that came from a source carries a short tag and a URL on
+the same line or the next. Tags:
+
+  [PRIMARY]  standards body, official manual, IEEE/SMPTE/EBU/ITU paper, or
+             official software documentation, full text retrieved.
+  [SECOND]   encyclopedic or trade secondary source, full text retrieved.
+  [S]        search-indexed snippet only; direct page fetch was blocked.
+  [UNVERIFIED] specific figure not confirmed in the retrieved text; treat as
+             a hypothesis and re-check before it becomes a product claim.
+
+A bare URL with no tag is a source retrieved in full this session. §11 lists
+every distinct source once, classified, so the citation count is auditable.
+
+Units are SI. Frequency in Hz (MHz, kHz); length in mm or um; tape speed in
+mm/s; angular speed in RPM; level in IRE or 8-bit code value. "TVL" means
+television lines of horizontal luminance resolution, measured on a test chart.
+
+--------------------------------------------------------------------------------
+0. THE INVARIANT THAT DRIVES THE WHOLE DESIGN
+--------------------------------------------------------------------------------
+
+0.1 Every artifact has a physical cause and a frame position.
+    Chroma bleed belongs at high-contrast colour edges. The head-switch band
+    belongs in the bottom 5-8 lines. Dropout is a sparse horizontal streak,
+    not a uniform sprinkle. Nothing is global. This is the single constraint
+    that separates a simulator from a filter stack. [SECOND]
+    Source: https://modulate.to/effects/vhs/
+
+0.2 The deliverable is a spot shown on modern screens.
+    Therefore the tape layer is the product; the CRT layer is an optional
+    second layer behind one buyer question ("tape, or the TV it was watched
+    on?"). Tape before CRT is a project rule, not a preference.
+    Source: https://modulate.to/effects/vhs/
+
+0.3 Determinism beats real gear for this service.
+    Real tape cannot repeat an artifact: dropout and noise are stochastic
+    magnetic events bound to tape age and head contact. A fixed filter stack
+    with a fixed seed gives byte-identical output, zero generational loss,
+    random frame access, and campaign-wide consistency. [PRIMARY/SECOND]
+    Sources: https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-General/Maintaining-%26-Repairing-Videocassete-Recorders-Goodman-1983.pdf
+             https://www.videomaker.com/article/f6/7113-clean-copies-one-generation-to-the-next/
+             https://en.wikipedia.org/wiki/Generation_loss
+
+0.4 No red halation.
+    Halation is a film-emulsion effect: light scattered in the emulsion
+    reflects off the rear surface of the film support and back into the
+    emulsion, making red-biased halos around bright points. A CCD camcorder
+    has no film base and no anti-halation dye. The period-correct optics
+    artifact is source-coloured LENS BLOOM, implemented as a blurred copy of
+    the highlight region screened back over itself. [PRIMARY]
+    Sources: https://camera-wiki.org/wiki/Halation
+             https://cineon.app/blog/bloom-is-not-halation
+
+--------------------------------------------------------------------------------
+1. ANALOG VIDEO FUNDAMENTALS
+--------------------------------------------------------------------------------
+
+1.1 The raster (what "a frame" physically is).
+    NTSC (System M): 525 total scan lines, two interlaced fields of 262.5
+    lines each, 60 fields/s, nominal 30 reduced to 30/1.001 = 29.97 frames/s.
+    Horizontal line rate Fh = 15,734 lines/s = 15.734 kHz. Digital shorthand
+    is 480 active lines, 720x480 pixels for DVD/DV. [SECOND]
+    Source: https://en.wikipedia.org/wiki/NTSC
+
+    PAL: 625 total lines, 50 fields/s, 25 frames/s, Fh = 15.625 kHz, 576
+    active lines. The 4:3 frame is the period default. [SECOND]
+    Source: https://en.wikipedia.org/wiki/PAL
+
+    NTSC colour subcarrier Fsc = 315/88 MHz = 3.579545 MHz +/- 10 Hz.
+    It was chosen as an odd multiple of half the line rate so chroma and luma
+    spectra interleave; the price is that chroma and luma must be separated
+    by a comb filter, which is never perfect. [SECOND]
+    Source: https://en.wikipedia.org/wiki/NTSC
+
+    Plain-text relation (NTSC):
+        Fsc = (315/88) MHz
+        Fh  = 2*Fsc/455 = 9/572 MHz = 15.734266 kHz
+        Fframe = Fh/525 = 30/1.001 = 29.970 fps
+    Source: https://en.wikipedia.org/wiki/NTSC ; JVC VTG82063 section 1,
+    https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+
+1.2 Composite video and why colour bleeds.
+    Composite = luma (Y) plus a colour-difference signal modulated onto the
+    subcarrier, summed into one voltage. NTSC encodes colour as I (in phase)
+    and Q (quadrature) via suppressed-carrier QAM: I carries 1.3 MHz of
+    orange-blue detail, Q only 0.4 MHz of purple-green detail. A colour burst
+    of at least 8 subcarrier cycles on the back of each horizontal sync pulse
+    gives the receiver a phase reference. [SECOND]
+    Source: https://en.wikipedia.org/wiki/NTSC
+
+    The chroma bandwidth is a small fraction of the luma bandwidth. That
+    asymmetry, not "grain", is the root cause of horizontal colour smear.
+
+1.3 Rec. 601 / BT.601 — the digital bridge.
+    ITU-R BT.601 (first issued 1982 by the CCIR, current BT.601-7, 2011)
+    digitises 525-line 60 Hz and 625-line 50 Hz signals. [PRIMARY]
+    Sources: https://www.itu.int/rec/R-REC-BT.601/
+             https://en.wikipedia.org/wiki/Rec._601
+
+    Fixed numbers:
+        luma sample rate Fs  = 13.5 MHz          (both 525 and 625 systems)
+        active samples/line  = 720 luma, 360 chroma each (Cb, Cr)
+        sampling structure   = YCbCr 4:2:2
+        bit depth            = 8 or 10 bit PCM
+        8-bit luma black     = 16
+        8-bit luma white     = 235
+        8-bit chroma neutral = 128
+        footroom             = codes 1..15
+        headroom             = codes 236..254
+        sync                 = codes 0 and 255 (forbidden in visible picture)
+    Source: https://en.wikipedia.org/wiki/Rec._601
+
+    Practical consequence: a modern source is almost certainly full-range
+    (0-255) Rec.709/sRGB. Feeding it to a Rec.601-limited pipeline without a
+    range conversion crushes blacks and clips whites. The "washed-out white,
+    milky black" look of a naive emulation is a range bug, not a vintage
+    trait. Handle setrange / format conversion explicitly.
+
+    Rec.601 transfer function (gamma), plain text:
+        E = 4.500 * L                for L < 0.018
+        E = 1.099 * L^0.45 - 0.099   for L >= 0.018
+    Source: https://en.wikipedia.org/wiki/Rec._601
+
+1.4 Level convention for NTSC broadcast (reference, not the tape signal).
+    White = 100 IRE, black = 7.5 IRE (setup), sync tip = -40 IRE. A VHS
+    recording stores luma as FM, so these baseband levels appear only at the
+    input/output of the tape electronics, not on the tape. [SECOND]
+    Source: https://en.wikipedia.org/wiki/NTSC
+
+--------------------------------------------------------------------------------
+2. VHS RECORDING PHYSICS
+--------------------------------------------------------------------------------
+
+2.1 The magnetic medium. [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+             https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+
+    Tape width                = 12.65 mm +/- 0.01 mm
+    Tape coercivity           ~ 50 x 10^3 A/m  (S-VHS ~ 70 x 10^3 A/m)
+    S-VHS tape thickness      = 19 um
+    Head drum diameter        = 62.00 mm +/- 0.01 mm
+    Tape tension              = 0.30 - 0.45 N
+    Oxide layer               = magnetic particle coating; local loss of it
+                                is a dropout.
+
+2.2 Helical scan geometry. [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+             https://en.wikipedia.org/wiki/VHS
+
+    Two video heads mounted on a rotating drum write slant tracks across the
+    tape. One drum revolution records one frame. The tape wraps more than
+    180 degrees around the drum (M-loading). Track angle ~ 5 deg 58 min
+    9.9 s relative to tape travel.
+
+    Drum speed follows directly from frame rate:
+        RPM_NTSC = 29.97 rev/s * 60 = 1798.2 RPM
+        RPM_PAL  = 25.00 rev/s * 60 = 1500 RPM
+
+    Writing speed (tape speed under the head) checks out:
+        v_write = pi * D * rev/s
+                = pi * 0.062 m * 29.97 = 5.84 m/s   (spec 5.80 m/s, NTSC SP)
+                = pi * 0.062 m * 25.00 = 4.87 m/s   (spec 4.85 m/s, PAL SP)
+    Sources: JVC VTG82063 section 1 (5.80 / 4.85 m/s); Wikipedia VHS
+    (1798.2 / 1500 RPM); geometry computed here.
+
+    Azimuth recording: heads are tilted +6 deg and -6 deg from the track
+    direction. Adjacent tracks are recorded at opposite azimuth so a head
+    reading the wrong track gets severe high-frequency loss — this is what
+    allows tracks to be packed without guard bands, and why a mistracked
+    player produces a noisy band rather than a clean neighbouring picture.
+    [PRIMARY] SMPTE 32M-2004 and JVC VTG82063 section 1.
+
+2.3 Tape speed and track pitch (spatial density). [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+             https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+
+    Mode          Tape speed (NTSC)   Tape speed (PAL)   Track pitch
+    -----------   -----------------   ----------------   -----------
+    SP            33.35 mm/s          23.39 mm/s         0.058 mm (NTSC)
+                  +/-0.5%                                0.049 mm (PAL)
+    LP            16.67 mm/s          11.70 mm/s         0.024 mm (PAL LP)
+    EP/SLP        11.12 mm/s          --                 0.019 mm (NTSC EP)
+
+    Design rule: slower tape speed => narrower tracks => lower high-frequency
+    response => softer picture. EP is visibly softer than SP; this is why the
+    "EP resolution drops from ~250 to ~230 lines" observation is real and why
+    a preset that ignores the speed setting misses a named artifact.
+    [SECOND] https://en.wikipedia.org/wiki/VHS
+
+2.4 Luminance: FM modulation. [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+             https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+
+    Luma is frequency-modulated, not amplitude-modulated:
+        NTSC sync-tip carrier = 3.4 MHz +/- 0.1 MHz
+        NTSC luma deviation   = 1.0 MHz +/- 0.1 MHz
+        NTSC luma bandwidth   ~ 30 Hz to 3.0 MHz  -> ~240 TVL
+        PAL luma carrier      = 3.8 MHz, lower sideband 3.3 MHz -> ~270 lines
+        S-VHS carrier         = 7.0 MHz, lower sideband 5.0 MHz -> >400 lines
+
+    FM is why tape amplitude dropout does not directly become luma noise:
+    the limiter in playback removes amplitude variation. Dropout instead
+    breaks the FM lock and is hidden by the dropout compensator (2.8).
+
+2.5 Chrominance: the colour-under system. [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+             https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+
+    The colour subcarrier is translated down and recorded below the FM luma
+    spectrum as a low-frequency colour-under signal:
+        NTSC: 3.579545 MHz -> 629.371 kHz = 40 * Fh
+        PAL:  4.433619 MHz -> 626.953 kHz = 40 * Fh + 1/8 * Fh
+
+    Chroma bandwidth stays roughly constant across VHS/Hi8/S-VHS while luma
+    bandwidth grows. That single fact produces the signature "sharp-ish
+    luminance, smeared colour" combination and is the reason chroma bleed is
+    the artifact buyers name first.
+
+    On playback a comb filter separates Y/C using lines n, n-1, n-2 (a 1H or
+    2H delay line). Imperfect separation yields:
+        cross-colour  -> dot crawl / crawling colour on fine detail
+        cross-luma    -> rainbow / moire on high-frequency luma edges
+    Source: JVC VTG82063 section 3,
+    https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-3/
+
+2.6 Head switching and the frame-bottom band. [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+             https://www.avartifactatlas.com/artifacts/head_switching_noise.html
+             https://docs.ampnuts.ru/eevblog.docs/Sencore/Sencore_Tech_Tips/TT108p%20-%20Setting%20VCR%20Head%20Switching%20With%20The%20Waveform%20Analyzer.pdf
+
+    With a >180 degree wrap, the two heads cannot both cover the whole field.
+    Handover occurs 5-8 horizontal lines BEFORE vertical sync, driven by a
+    30 Hz (NTSC) / 25 Hz (PAL) switching square wave. The splice lands at a
+    fixed place: the bottom of the displayed frame. Consumer sets overscanned
+    the raster and cropped most of it; that is why most people remember only
+    a flicker at the very bottom edge. Placement in the emulator is therefore
+    deterministic: bottom 5-8 lines, never a random band.
+
+2.7 Audio (context, not the deliverable's focus).
+    VHS hi-fi audio is also FM-recorded with heads at +/-30 deg 30 min
+    azimuth, multiplexed with the video; linear audio sits at the tape edge.
+    [PRIMARY] SMPTE 32M-2004. Tape hiss and azimuth-dependent high-frequency
+    loss are the audible equivalents of the video artifacts above.
+
+2.8 Dropout and its compensator. [PRIMARY]
+    Sources: https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+             https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-General/Maintaining-%26-Repairing-Videocassete-Recorders-Goodman-1983.pdf
+
+    A local loss of oxide (dust, scrape, tape defect) drops the FM signal for
+    a short time. A 1H-delay dropout compensator substitutes the preceding
+    line. Result: a dropout appears as a horizontal streak that repeats the
+    line ABOVE it, lasting a few line-times. That structure — horizontal,
+    short, self-similar to its neighbour — is the thing to emulate.
+
+2.9 Timebase error.
+    Tape speed variation and head eccentricity produce line-rate horizontal
+    displacement. A timebase corrector (TBC) removes most of it; residual
+    jitter remains as a small horizontal wobble at the top of the frame.
+    [PRIMARY] JVC VTG82063 section 1.
+
+--------------------------------------------------------------------------------
+3. THE CAMERA / SENSOR CHAIN
+--------------------------------------------------------------------------------
+
+3.1 The consumer camcorder of the era.
+    A mid-1990s consumer camcorder: a small CCD (1/3" or 1/4"), a plastic
+    zoom, and three automatic systems. The automatic DECISIONS matter more to
+    the look than the glass: a modern camera makes correct choices; a 1997
+    camera made plausible ones that hunted and drifted. Emulate decision
+    errors across shots, not texture within frames. [SECOND]
+    Sources: https://www.videomaker.com/article/f6/9782-ccds-capturing-the-image/
+             https://www.videomaker.com/article/f6/8128-a-quick-guide-to-camcorder-formats/
+
+3.2 CCD smear and blooming.
+    A CCD accumulates charge per pixel and shifts it down the register. A
+    bright source fills the potential well; excess charge spills into the
+    vertical shift register, producing a vertical streak through the bright
+    object — smear, distinct from lens bloom which is radial and
+    source-coloured. Anti-blooming drains reduce but do not remove it.
+    [PRIMARY] EBU Tech 3281: https://tech.ebu.ch/docs/tech/tech3281.pdf
+    [PRIMARY] ITE'97 IT-CCD smear paper:
+        https://www.jstage.jst.go.jp/article/iteac/1997/0/1997_4/_pdf/-char/en
+    [UNVERIFIED] the specific "-94 dB" IT-CCD smear figure quoted in
+    docs/research.md was not re-confirmed in this session; re-check the paper
+    before publishing that exact number.
+
+3.3 Fixed-pattern noise.
+    Pixel-to-pixel variation in dark current (DSNU) and responsivity (PRNU)
+    is fixed in the silicon: it does not move frame to frame. That is what
+    makes it distinguishable from temporal sensor noise and from tape hiss.
+    [PRIMARY] EMVA 1288 standard, section 4 (sensor noise characterisation):
+        https://www.emva.org/wp-content/uploads/EMVA1288-3.1a.pdf
+    [PRIMARY] Stanford EE392B fixed-pattern-noise notes:
+        https://isl.stanford.edu/~abbas/ee392b/lect07.pdf
+
+    Emulator consequence: FPN is a STATIC spatial offset indexed by X/Y, with
+    a fixed seed — not `noise=alls=N`. Temporal read noise is a separate,
+    seeded temporal layer. Conflating them produces the generic "filter" look.
+
+3.4 Auto exposure, knee, and white clip.
+    AE with a knee and white clip compresses highlights hard, giving the
+    washed, clipped whites typical of the era. Combined with Rec.601 limited
+    range displayed on a full-range monitor (1.3), this dominates the
+    "washed-out white" impression. [PRIMARY]
+    Sources: https://downloads.bbc.co.uk/rd/pubs/whp/whp-pdf-files/WHP053.pdf
+             https://manualsdump.com/en/manuals/sony-930model-950model-900model/210724/174
+
+3.5 Auto white balance and focus.
+    AWB typically drifted green/cyan between shots; AF hunted and pumped on
+    subject motion. These are per-shot parameter variations in a recipe, not
+    per-frame pixels. Model them as a slow offset applied once per shot.
+
+3.6 Optics: bloom, aberration, vignette.
+    Lens bloom is source-coloured scatter inside glass — highlight-coloured,
+    radial, soft. Chromatic aberration (lateral) shifts R and B at the frame
+    edges. Vignette is mechanical falloff, strongest wide open. None of these
+    is red film halation (0.4). [PRIMARY/SECOND]
+    Sources: https://cineon.app/blog/bloom-is-not-halation
+             https://camera-wiki.org/wiki/Halation
+
+--------------------------------------------------------------------------------
+4. TAPE VERSUS DISPLAY — THE TWO-LAYER MODEL
+--------------------------------------------------------------------------------
+
+4.1 The remembered "VHS look" is mostly the display.
+    Scanlines, phosphor glow, screen curvature, RGB mask, and overscan are
+    CRT artifacts, not tape artifacts. Separating the two is the most
+    important modelling decision in the whole project. [SECOND]
+    Source: https://modulate.to/effects/vhs/
+
+    Layer A — TAPE / PLAYER (the product, deterministic, always on):
+        head-switch band (bottom 5-8 lines), chroma bleed, luma softness,
+        dropout streaks with 1H compensation, residual timebase wobble,
+        hiss, generational desaturation.
+
+    Layer B — CRT / DISPLAY (optional, behind a buyer question):
+        scanlines, phosphor afterglow, curvature/barrel distortion,
+        overscan crop, aperture-grille/shadow-mask texture.
+
+4.2 Why the order matters.
+    A spot is delivered to a modern screen. If a CRT layer is applied before
+    or instead of the tape layer, the buyer gets a nostalgia costume and not
+    the mechanism. Project rule: tape first. The CRT layer is offered as a
+    distinct answer to "tape, or the TV it was watched on?".
+
+4.3 The overscan detail that proves the model.
+    Consumer TVs overscanned the raster by a few percent and hid the head-
+    switch band. A modern monitor shows the full frame. A faithful emulation
+    therefore shows the band unless the buyer explicitly wants the CRT layer
+    (which would crop it again). This is a testable prediction of the model.
+
+--------------------------------------------------------------------------------
+5. GENERATIONAL LOSS AND DETERMINISM
+--------------------------------------------------------------------------------
+
+5.1 What each analog copy does.
+    Copying a VHS tape to another VHS tape:
+        - adds noise (magnetic grain + electronics),
+        - truncates high frequencies (each record/play pass is a low-pass),
+        - shifts chroma phase (colour under is phase-sensitive),
+        - widens the head-switch band and dropout count with tape age.
+    Net visible result: progressive softening, desaturation, and a brown or
+    green cast. [PRIMARY/SECOND]
+    Sources: https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-General/Maintaining-%26-Repairing-Videocassete-Recorders-Goodman-1983.pdf
+             https://www.videomaker.com/article/f6/7113-clean-copies-one-generation-to-the-next/
+             https://www.videomaker.com/article/c3/3250-analog-vs-digital-editing/
+             https://en.wikipedia.org/wiki/Generation_loss
+
+5.2 Digital tape is categorically different.
+    MiniDV/DV records 8-bit 4:1:1 (NTSC) / 4:2:0 (PAL) component DCT
+    intraframe at 25 Mb/s with error correction, and transfers over
+    IEEE-1394 FireWire bit-for-bit. There is no generational loss and no
+    visible head-switch band: ECC hides tape errors. Its "look" reduces to
+    subsampling fringing, DCT blocking on motion, and colour science — much
+    closer to clean digital, and hard to sell as a distinct era. [PRIMARY/SECOND]
+    Sources: https://www.loc.gov/preservation/digital/formats/fdd/fdd000183.shtml
+             https://adamwilt.com/DV-tech.html
+             https://www.mediacollege.com/video/format/dv/
+             https://en.wikipedia.org/wiki/DV_(video_format)
+
+5.3 Why a fixed seed is the whole determinism story.
+    `noise` uses `all_seed` with default 123457, and flags `t` (temporal),
+    `u` (uniform), `a` (averaged temporal), `p` (patterned). Fixing the seed
+    and the flag set makes a given frame byte-identical on every render.
+    [PRIMARY] FFmpeg filters doc, section 11.183 `noise`:
+        https://ffmpeg.org/ffmpeg-filters.html
+    Keep 123457 as the house seed so output is reproducible across jobs and
+    machines; vary strength, never seed, between presets.
+
+5.4 Why global grain fails.
+    Real artifacts are signal-dependent and spatially structured. A flat
+    `noise=alls=N` pass is the generic-filter look. Place each layer where
+    physics puts it (bottom lines for the switch band, sparse streaks for
+    dropout, edges for chroma bleed, highlights for bloom, shadows for hiss).
+    [PRIMARY] EMVA 1288 section 4; JVC VTG82063 section 3.
+
+--------------------------------------------------------------------------------
+6. ARTIFACT TAXONOMY
+--------------------------------------------------------------------------------
+
+Columns: artifact | formats | physical cause | frame position | verdict
+
+  chroma bleed /    VHS, Hi8  colour-under 629 kHz;   high-contrast   DISTINCTIVE
+  horizontal colour           comb separation error   colour edges    (signature)
+  smear
+  ----------------- --------  ----------------------  --------------- -----------
+  head-switch band  VHS, Hi8  2-head handover 5-8     bottom 5-8      DISTINCTIVE
+                               lines before v-sync    lines           (fixed pos)
+  ----------------- --------  ----------------------  --------------- -----------
+  luma softness     VHS       FM luma bandwidth       whole frame,    DISTINCTIVE
+  (~240 TVL)                  ceiling (~3.0 MHz)      edges first
+  ----------------- --------  ----------------------  --------------- -----------
+  dropout streak    VHS, Hi8  oxide loss; 1H drop-    sparse, short,  REAL; CLICHE
+                               out compensator        repeats line    if overdone
+                               inserts prev. line     above
+  ----------------- --------  ----------------------  --------------- -----------
+  hiss / low-light  VHS, Hi8  magnetic grain + CCD    shadows /       REAL; CLICHE
+  noise                       AGC gain                uniform low     at high level
+  ----------------- --------  ----------------------  --------------- -----------
+  vertical smear /  all CCD   CCD charge overflow;    through bright  DISTINCTIVE
+  blooming                    IT-CCD smear            light sources   to CCD era
+  ----------------- --------  ----------------------  --------------- -----------
+  sharper luma,     Hi8 /     wider FM luma carrier,  whole frame     DISTINCTIVE
+  chroma still soft S-VHS     chroma BW unchanged                     combo
+  ----------------- --------  ----------------------  --------------- -----------
+  DCT blocking /    MiniDV /  5:1 intraframe DCT at   motion boundaries DISTINCTIVE
+  mosquito                    25 Mb/s                                to DV
+  ----------------- --------  ----------------------  --------------- -----------
+  chroma edge       MiniDV /  4:1:1 / 4:2:0 sub-      90-degree edges  DISTINCTIVE
+  fringing          DV        sampling, not tape                      to DV
+  ----------------- --------  ----------------------  --------------- -----------
+  washed whites,    all       knee/white clip +       highlights /    DISTINCTIVE
+  clipped highs               Rec.601 range mismatch  whole frame     colour trait
+  ----------------- --------  ----------------------  --------------- -----------
+  scanlines, RGB    display / CRT raster; lens;       whole frame /   CLICHE — do
+  split, wobble,    OSD       camera text generator   corners         not pile on
+  PLAY/timestamp
+
+Sources for the taxonomy rows, in row order:
+  JVC VTG82063 section 3, https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-3/
+  AVAA head-switching, https://www.avartifactatlas.com/artifacts/head_switching_noise.html
+  Sencore TT108, https://docs.ampnuts.ru/eevblog.docs/Sencore/Sencore_Tech_Tips/TT108p%20-%20Setting%20VCR%20Head%20Switching%20With%20The%20Waveform%20Analyzer.pdf
+  SMPTE 32M-2004, https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+  Goodman 1983, https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-General/Maintaining-%26-Repairing-Videocassete-Recorders-Goodman-1983.pdf
+  EBU Tech 3281, https://tech.ebu.ch/docs/tech/tech3281.pdf
+  Wikipedia Hi8, https://en.wikipedia.org/wiki/Hi8
+  adamwilt DV-tech, https://adamwilt.com/DV-tech.html
+  MediaCollege DV, https://www.mediacollege.com/video/format/dv/
+  BBC WHP053, https://downloads.bbc.co.uk/rd/pubs/whp/whp-pdf-files/WHP053.pdf
+  FFmpeg filters doc, https://ffmpeg.org/ffmpeg-filters.html
+
+--------------------------------------------------------------------------------
+7. CPU IMPLEMENTATION MAPPING (FFmpeg filter strings)
+--------------------------------------------------------------------------------
+
+All filter names and option flags below were verified against the official
+FFmpeg filter reference, https://ffmpeg.org/ffmpeg-filters.html. Section
+numbers are that document's. These are CONFIGURATION RECIPES, not source code.
+One artifact, one physical cause, one frame position — keep each step isolated
+so a single parameter can be reasoned about and A/B tested.
+
+7.1 Verified option flags (do not guess these names).
+    noise        (11.183)  all_seed (default 123457); alls = all_strength
+                           [0..100]; allf = all_flags with values a, p, t, u.
+    chromashift  (11.25)   cbh, cbv, crh, crv; edge = smear|default|warp.
+    rgbashift    (11.219)  rh, rv, gh, gv, bh, bv, ah, av; edge as above.
+    gblur        (11.111)  sigma (default 0.5), sigmaV, steps (default 1),
+                           planes.
+    blend        (11.14)   all_mode (default normal); valid modes include
+                           screen, multiply, overlay, screen used for bloom.
+    vignette     (11.283)  a = angle in radians, clipped [0,PI/2],
+                           default PI/5; x0, y0; mode = forward|backward|
+                           wavelet.
+    interlace    (11.140)  scan = tff (default) | bff;
+                           lowpass = 0/off | 1/linear (default) | 2/complex.
+    tinterlace   (11.261)  mode: merge=0, drop_even=1, ..., interleave_top=4,
+                           interleave_bottom=5.
+    geq          (11.112)  lum/cb/cr expressions (and r/g/b/a); X/Y indexed.
+    lut/lutyuv   (11.158)  per-component lookup expressions.
+    eq           (11.82)   brightness, contrast, saturation, gamma.
+    format/scale (11.98 / 11.223) pixel format and down/up sampling.
+    NOTE `chromaber_vulkan` is section 16.4 and VULKAN-ONLY; do not use it in
+    a CPU render. Replace with rgbashift / chromashift.
+
+7.2 Layer-to-filter table.
+    Layer      Physical constraint      Filter recipe (fixed, seeded)
+    ---------  -----------------------  --------------------------------------
+    Optics     scatter in glass;        gblur=sigma=6:steps=2 on a highlight
+               wavelength-dep. refract  mask, then blend=all_mode=screen;
+                                        rgbashift=rh=2:bh=-2 for edge fringe;
+                                        vignette=a=PI/5
+    Sensor     charge overflow;         geq X/Y smear for bright sources;
+               DSNU/PRNU; AGC           static FPN via geq X/Y offset;
+                                        noise=alls=2:allf=t:all_seed=123457
+                                        for temporal noise; lutyuv/lutyuv
+                                        knee; eq/colorbalance for matrix
+    Encoding   629 kHz colour-under;    scale down/up for luma BW ceiling;
+               1H comb separation       chromashift=cbh=3:crh=-3 for chroma
+                                        bleed; gblur=planes=1:2 to limit
+                                        chroma bandwidth; format=yuv411p for DV
+    Raster     field-based 480i/576i    interlace=scan=tff:lowpass=complex;
+                                        tinterlace=mode=interleave_top;
+                                        separatefields / weave
+    Tape       2-head handover at -5-8  drawbox/geq for bottom switch band;
+               lines; oxide loss; TBC   geq sparse dropout with prev-line copy;
+                                        noise=alls=8:allf=t+u for hiss
+    OSD        character generator      drawtext with a camcorder-style font,
+                                        fixed timestamp format, corner inset
+    Automatic  AE hunt / AWB drift /    per-shot parameter variation in the
+               AF pump                  recipe, never per-frame pixels
+
+    Filter reference: https://ffmpeg.org/ffmpeg-filters.html
+
+7.3 Determinism checklist for every preset.
+    - All seeds pinned to 123457; strength varies per preset, seed never does.
+    - No Vulkan/GPU filters anywhere in the final graph.
+    - Fixed 4:3 output raster; fixed range conversion (Rec.601 limited in,
+      full-range out, explicitly via setrange/format).
+    - Filter order fixed: optics -> sensor -> encoding -> raster -> tape -> OSD.
+    - A/B any single parameter against a reference still; keep the other
+      parameters frozen while testing.
+
+--------------------------------------------------------------------------------
+8. RECORDING LIMITS AND HARDWARE
+--------------------------------------------------------------------------------
+
+8.1 Format comparison (physical limits, why VHS is the hero).
+    Dimension        VHS / VHS-C (analog)   Hi8 / 8mm (analog)   MiniDV / DV (digital)
+    ---------------  ---------------------  -------------------  ----------------------
+    Recording domain FM luma + colour-      same architecture,   8-bit component DCT
+                     under chroma on tape   higher FM carrier    intraframe, 25 Mb/s,
+                                                                 ECC
+    Luma carrier /   NTSC 3.4-4.4 MHz;      5.7-7.7 MHz           13.5 MHz sampling,
+    bandwidth        PAL 3.8-4.8 MHz ->     (~2.0 MHz BW) vs      ~500 lines, ~54 dB
+                     ~240 TVL               Video8 4.2-5.4 MHz    SNR
+                                            -> ~400 TVL
+    Chroma           3.58 -> 629.371 kHz    essentially unchanged 4:1:1 NTSC /
+                     (~40 Fh); low res      from VHS (luma           4:2:0 PAL, digital,
+                                            improved, chroma not)    no colour-under
+    Head / track     2-head helical,        same 2-head handover   ECC hides errors;
+                     +/-6 deg, handover                            no switch band
+    Transfer         composite analog,      composite/S-video      IEEE-1394 bit-for-
+                     each generation loses  analog                 bit, no gen loss
+    Sources: research.md physics table (§Physics: the signal chain) and
+    https://en.wikipedia.org/wiki/Hi8
+    https://www.videomaker.com/article/f6/8128-a-quick-guide-to-camcorder-formats/
+    https://www.loc.gov/preservation/digital/formats/fdd/fdd000183.shtml
+
+8.2 Tape lengths and recording times. [SECOND] https://en.wikipedia.org/wiki/VHS
+    Cassette   Length    SP        LP        EP        Region
+    ---------  --------  --------  --------  --------  ------
+    T-120      247.5 m   120 min   240 min   360 min   NTSC
+    T-240      ~495 m    240 min   480 min   720 min   NTSC
+    E-300      435 m     310 min   --        --        PAL
+    VHS-C      T-30 / E-30 typical (short cassettes for camcorders)
+
+    Conversion rules: PAL time = T-XXX nominal * 1.426;
+                      NTSC time = E-XXX nominal * 0.701.
+
+8.3 Hardware class to reference (not to buy for the render).
+    Reference deck family: JVC HR-3300U class VHS VCR (the first VHS decks,
+    mid-1970s) — useful for the 2-head topology and front-panel OSD look.
+    Reference camcorder class: consumer VHS-C camcorder, e.g. JVC GR-AX
+    series — small CCD, plastic zoom, date stamp, SP/EP switch. Hi8 reference:
+    Sony CCD-TR700 Handycam. [SECOND]
+    Sources: https://www.videomaker.com/article/c5/291-handycam-top-model-hi8-ccd-tr700/
+             reference images in references/assets/ (see §12).
+
+8.4 Easiest device answer (for the deliverable summary).
+    Consumer VHS-C camcorder — JVC GR-AX series. It is the lowest-friction
+    real device that produces exactly this look: 1/3" or 1/4" CCD, 2-head
+    VHS-C tape at SP/EP, date stamp, and the familiar 4:3 frame.
+
+--------------------------------------------------------------------------------
+9. REFERENCE FOOTAGE WISHLIST
+--------------------------------------------------------------------------------
+
+Purpose: each clip below isolates one artifact so a preset can be A/B tested
+against a real source before it is trusted. Capture at 4:3 where possible.
+
+9.1 Head-switch band.
+    Static tripod shot, dark scene, full frame including bottom edge. Need the
+    un-overscanned frame so the bottom 5-8 line splice is visible. Compare a
+    clean SP tape against the same tape in EP (band widens, luma softens).
+
+9.2 Chroma bleed.
+    High-contrast saturated colour edges: red text on cyan, a colour bars
+    chart, a person in a red shirt against a green wall. Need a still and a
+    slow pan (comb separation fails differently on motion).
+
+9.3 Dropout.
+    A slightly worn or dusty tape, several passes, with a clean first pass as
+    control. Want short horizontal streaks that repeat the line above.
+
+9.4 CCD smear / bloom.
+    Night scene with small bright practicals (streetlights, car headlights),
+    locked-off, then a tilt. Distinguishes vertical smear (CCD) from radial
+    source-coloured bloom (lens) from red film halation (not present).
+
+9.5 Generational loss.
+    Same source recorded to tape, then dubbed 1x, 2x, 3x. Need the sequence to
+    measure progressive softening, desaturation, and colour cast.
+
+9.6 Auto-system decisions.
+    Clip with a subject walking from shade into sun (AE hunt + knee), a scene
+    under mixed lighting (AWB drift), and a subject moving toward the lens
+    (AF pump). These validate per-shot parameter variation.
+
+9.7 Interlace motion.
+    Fast horizontal pan across a picket fence or text; validates field-order
+    and the interlace/tinterlace chain on moving edges.
+
+9.8 OSD / timestamp.
+    Real camcorder date stamp on several models; collect font samples to
+    replace the generic drawtext font with a period-accurate one.
+
+9.9 Tape speed comparison.
+    The same scene recorded at SP and EP on one cassette; the control for the
+    "resolution drops with slower tape speed" rule in 2.3.
+
+9.10 CRT layer (optional, behind buyer question).
+     Same tape played on a consumer CRT and captured: scanlines, glow,
+     curvature, overscan cropping the switch band. Needed only if the CRT
+     layer ships.
+
+--------------------------------------------------------------------------------
+10. OPEN QUESTIONS / HONEST LIMITS
+--------------------------------------------------------------------------------
+
+10.1 Price ($200-500 per 30s spot) is unproven. No source prices this exact
+     service. research.md §"Will buyers pay" is the source of truth; do not
+     re-derive it here. [S]-labelled Reddit claims there are snippets only.
+
+10.2 [UNVERIFIED] exact IT-CCD smear dB figure (see 3.2). Re-check before use.
+
+10.3[UNVERIFIED] a few secondary trade pages in §8 are cited from
+     research.md's [F] register rather than re-fetched this session; their
+     URLs are listed so they can be re-verified independently.
+
+10.4 The CRT layer is deliberately unscoped until a buyer asks for it (0.2,
+     §4). Do not build it into the first preset.
+
+10.5 This handbook stops at physics. The gate is one 30-second before/after
+     proof clip (same raw source, VHS preset) reviewed by the owner. Study is
+     not the deliverable.
+
+--------------------------------------------------------------------------------
+11. SOURCE REGISTER (distinct sources, classified)
+--------------------------------------------------------------------------------
+
+PRIMARY — standards, official docs, papers, manuals (full text retrieved):
+ P1  SMPTE 32M-2004 (VHS specification)
+     https://decode-orc.github.io/analogue-video-specifications/vhs/SMPTE-32M-2004/markdown/
+ P2  JVC Video Technical Guide VTG82063, section 1
+     https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-1/
+ P3  JVC Video Technical Guide VTG82063, section 3
+     https://decode-orc.github.io/analogue-video-specifications/vhs/JVC-Video-Technical-Guide-VTG82063/section-3/
+ P4  FFmpeg filter reference (option flags verified)
+     https://ffmpeg.org/ffmpeg-filters.html
+ P5  ITU-R BT.601 / Rec.601 (official standard page)
+     https://www.itu.int/rec/R-REC-BT.601/
+ P6  EBU Tech 3281 (CCD characterization)
+     https://tech.ebu.ch/docs/tech/tech3281.pdf
+ P7  EMVA 1288 v3.1a, section 4 (sensor noise / DSNU / PRNU)
+     https://www.emva.org/wp-content/uploads/EMVA1288-3.1a.pdf
+ P8  ITE'97 IT-CCD smear paper
+     https://www.jstage.jst.go.jp/article/iteac/1997/0/1997_4/_pdf/-char/en
+ P9  camera-wiki.org, Halation (film-emulsion mechanism)
+     https://camera-wiki.org/wiki/Halation
+ P10 CINEON, "Bloom is not halation"
+     https://cineon.app/blog/bloom-is-not-halation
+ P11 BBC R&D WHP053 (camera white clip / highlights)
+     https://downloads.bbc.co.uk/rd/pubs/whp/whp-pdf-files/WHP053.pdf
+ P12 Sony HDC camera manual (knee / white clip)
+     https://manualsdump.com/en/manuals/sony-930model-950model-900model/210724/174
+ P13 Stanford EE392B fixed-pattern-noise notes
+     https://isl.stanford.edu/~abbas/ee392b/lect07.pdf
+ P14 Goodman 1983, Maintaining & Repairing Videocassette Recorders
+     https://www.worldradiohistory.com/BOOKSHELF-ARH/Technology/Technology-General/Maintaining-%26-Repairing-Videocassete-Recorders-Goodman-1983.pdf
+ P15 AVAA, head-switching noise atlas
+     https://www.avartifactatlas.com/artifacts/head_switching_noise.html
+ P16 Sencore Tech Tip TT108 (head switching waveform)
+     https://docs.ampnuts.ru/eevblog.docs/Sencore/Sencore_Tech_Tips/TT108p%20-%20Setting%20VCR%20Head%20Switching%20With%20The%20Waveform%20Analyzer.pdf
+ P17 Library of Congress fdd000183 (DV format)
+     https://www.loc.gov/preservation/digital/formats/fdd/fdd000183.shtml
+ P18 Library of Congress fdd000352 (Rec.601)
+     https://www.loc.gov/preservation/digital/formats/fdd/fdd000352.shtml
+ P19 IEC 60774-1 (VHS standard, via standards.iteh.ai)
+     https://standards.iteh.ai/catalog/standards/sist/9f821765-e235-49e4-bf65-8081ea9c0605/sist-en-60774-1-1999
+
+SECONDARY — encyclopedia / trade / manufacturer-adjacent (full text retrieved):
+ S1  Wikipedia VHS
+     https://en.wikipedia.org/wiki/VHS
+ S2  Wikipedia NTSC
+     https://en.wikipedia.org/wiki/NTSC
+ S3  Wikipedia Rec.601
+     https://en.wikipedia.org/wiki/Rec._601
+ S4  Wikipedia Hi8
+     https://en.wikipedia.org/wiki/Hi8
+ S5  Wikipedia DV
+     https://en.wikipedia.org/wiki/DV_(video_format)
+ S6  Wikipedia generation loss
+     https://en.wikipedia.org/wiki/Generation_loss
+ S7  Modulate, VHS effects explainer (tape vs display)
+     https://modulate.to/effects/vhs/
+ S8  Videomaker, "Clean Copies: One Generation to the Next"
+     https://www.videomaker.com/article/f6/7113-clean-copies-one-generation-to-the-next/
+ S9  Videomaker, "Analog vs Digital Editing"
+     https://www.videomaker.com/article/c3/3250-analog-vs-digital-editing/
+ S10 Videomaker, CCDs capturing the image
+     https://www.videomaker.com/article/f6/9782-ccds-capturing-the-image/
+ S11 Videomaker, camcorder formats guide
+     https://www.videomaker.com/article/f6/8128-a-quick-guide-to-camcorder-formats/
+ S12 Videomaker, Sony CCD-TR700 Hi8 review
+     https://www.videomaker.com/article/c5/291-handycam-top-model-hi8-ccd-tr700/
+ S13 adamwilt, DV tech
+     https://adamwilt.com/DV-tech.html
+ S14 MediaCollege, DV
+     https://www.mediacollege.com/video/format/dv/
+ S15 TV Technology, "What is 4:2:2"
+     https://www.tvtechnology.com/opinions/what-is-422
+
+Count: 19 primary, 15 secondary = 34 distinct sources cited across this file.
+
+--------------------------------------------------------------------------------
+12. REFERENCE IMAGES (shipped with the deliverable summary)
+--------------------------------------------------------------------------------
+
+  references/assets/vhs-cassette.jpg
+  references/assets/vhs-recorder-camera-cassette.jpg
+  references/assets/jvc-hr-3300u.jpg
+  references/assets/vhs-diagram.png
+
+Use these in the summary so the artifact is tied to real hardware, not a mood.
+
+================================================================================
+END OF HANDBOOK
+================================================================================

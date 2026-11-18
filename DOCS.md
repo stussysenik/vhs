@@ -4,12 +4,13 @@
 
 Mutable. Rewritten in place. Source of truth: `JOURNAL.md`.
 
-- Phase: R&D complete, repo initialized, spec proposed.
+- Phase: R&D complete; physics handbook, landscape and business plan written; spec proposed.
 - Pick: VHS first. Hi8/VHS-C second. MiniDV/DV third.
-- Open decision: price — five owner-creative interviews OR launch at $300 and let the first ten jobs set the number.
-- Blocker: no source footage supplied; proof clip needs source or public-domain fallback.
+- Open decision: price — five owner-creative interviews OR launch at $300 and let the first ten jobs set the number. Recommendation: $300 launch.
+- Reference footage secured: 2 real tape clips + 1 VCR mechanism clip, 4 study frames. Client source still not supplied; public-domain fallback available.
 - Blocker: no git remote; push/verify waits on owner.
 - Next gate: one 30-second before/after proof clip. No app code before it passes.
+- Landscape verdict: cheap apps own $6–$50; agencies start at $10k; the $200–$500 deterministic finishing pass is the gap. AI fatigue is a tailwind.
 - Expo: later, after service proof. Scaffold with `npx --yes @expo/agent-cli@latest new <directory>`.
 
 ## Tasks
@@ -25,7 +26,7 @@ Append-only, dated. A tick is a claim — never build on an unchecked box.
 - [x] Download and store 4 reference images in `references/assets/`.
 - [x] Write README, DOCS, JOURNAL, AGENTS, LEARNING, CONSTRAINTS, SPEC, references.
 - [x] Document easiest device, recording limits, differentiation.
-- [ ] Commit the initialized repo.
+- [x] Commit the initialized repo — `2d6046d chore(repo): initialize vhs project`.
 - [ ] Resolve price path (interviews vs $300 launch).
 - [ ] Source footage or public-domain fallback for proof clip.
 - [ ] Build VHS CPU filtergraph (fixed seed, deterministic).
@@ -33,6 +34,16 @@ Append-only, dated. A tick is a claim — never build on an unchecked box.
 - [ ] Owner review of proof clip — the visual gate.
 - [ ] Add git remote and push; verify with `git ls-remote origin refs/heads/main`.
 - [ ] After proof: scaffold Expo shell, upload → preset → preview → download.
+
+### 2026-11-18 — handbook and landscape
+
+- [x] Write `docs/handbook.txt` — 756-line engineering handbook, 34 sourced references.
+- [x] Source real reference footage: 1993 Panasonic NV-S6, 1994 PXL-2000, VCR mechanism.
+- [x] Extract 4 study frames and document visual findings in `references/README.md`.
+- [x] Research current landscape: apps, hardware, plugins, agencies, analog market, AI dynamic.
+- [x] Write `docs/business.md` — stack, business plan, current landscape.
+- [ ] Re-check the `[UNVERIFIED]` IT-CCD `-94 dB` figure at `docs/handbook.txt:301` before using it as a product claim.
+- [ ] Re-check BT.601-5 / EBU Tech 3213-E primary URLs (404; Wikipedia used as secondary).
 
 ## Review
 
