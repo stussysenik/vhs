@@ -1,7 +1,6 @@
-@import "tailwindcss";
+/* Plain CSS tokens. No build step. Colour marks state only. */
 
-@theme {
-  /* Monochrome surface. Colour marks state only. */
+:root {
   --color-surface: #0e0e0e;
   --color-panel: #161616;
   --color-raised: #1e1e1e;
@@ -10,20 +9,16 @@
   --color-muted: #8a8a8a;
   --color-state: #d8a13a;
 
-  /* 4px spacing scale. */
-  --spacing: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --row-height: 24px;
+  --hairline: 1px;
+  --radius-control: 4px;
 
-  /* Chrome type: 11 / 12 / 14. */
   --text-chrome: 11px;
   --text-body: 12px;
   --text-lead: 14px;
 
-  --radius-control: 4px;
-  --row-height: 24px;
-  --gutter: 8px;
-}
-
-:root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: var(--text-body);
   color: var(--color-text);

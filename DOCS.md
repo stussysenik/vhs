@@ -18,7 +18,7 @@ Mutable. Rewritten in place. Source of truth: `JOURNAL.md`.
 - Confidence ledger in `docs/business.md` §8: physics/toolchain/demand known; price, buyer payoff, look and run-motion are bets. Many takes expected.
 - Pipeline framing and smallest prototype in `docs/prototype.md`: deterministic finishing pipeline, one VHS preset, one 2–3s reference slice, one command, one still.
 - Benchmarks from primary sources in `docs/benchmarks.md`: determinism provable by hash; no metric proves authenticity; owner eye stays the gate.
-- Hosted stack decided in `docs/decisions/ADR-001-stack.md`: Next.js+Vercel web, R2 storage, Neon Postgres, worker container off Vercel, Tailwind v4 tokens. Expo not in v1.
+- Free-first system design in `docs/decisions/ADR-002-free-system-design.md`: Cloudflare Pages + one Worker API + D1 + R2, render local until paying, Drizzle over SQLite. Supersedes ADR-001's hosting, database and frontend.
 - Expo: not in v1. Web before native; `apps/mobile` can join later over `packages/shared`. See ADR-001.
 
 ## Tasks
@@ -77,6 +77,14 @@ Append-only, dated. A tick is a claim — never build on an unchecked box.
 - [x] Create monorepo skeleton: apps/web, apps/worker, packages/pipeline, packages/shared, tokens.css.
 - [ ] Verify golden-master hash matches between local Mac and worker container before any client job.
 - [ ] Install Node/npm on PATH and scaffold Next.js app code when the still passes.
+
+### 2026-11-18 — free-first system design
+
+- [x] Write ADR-002 free-first design — `docs/decisions/ADR-002-free-system-design.md`.
+- [x] Verify free-tier facts from primary Cloudflare docs and Drizzle D1 guides.
+- [x] Rewrite app READMEs for static site + Worker and local render CLI; add plain CSS tokens.
+- [x] Supersede ADR-001 hosting, database and frontend; folder rules, pure-pipeline rule and tokens stand.
+- Supersedes the "scaffold Next.js app code" tick above: Next.js dropped in ADR-002. Static site + one Worker, no app code before the proof clip gate.
 
 ## Review
 

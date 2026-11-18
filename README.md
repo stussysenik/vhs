@@ -4,7 +4,7 @@ Deterministic, CPU-only period-camera finishing service.
 
 Send raw brand footage. Get back a 30-second, era-accurate VHS/camcorder spot.
 
-Status: hosted stack decided (ADR-001); monorepo skeleton in place; no application code yet. Research source of truth: `docs/research.md`. Next step: the smallest prototype still in `docs/prototype.md`.
+Status: free-first system design decided (ADR-002); monorepo skeleton in place; no application code yet. Research source of truth: `docs/research.md`. Next step: the smallest prototype still in `docs/prototype.md`.
 
 ## Repo layout
 

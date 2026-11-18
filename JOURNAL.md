@@ -73,3 +73,11 @@ Kept Expo out of v1 — acquisition is a URL and a store adds install friction p
 Design system is essentials only: CSS-first Tailwind v4 tokens, monochrome surface, one accent for state, 4px scale, 24px rows, 8px gutters, 1px hairlines, 4px radius, 11/12/14px chrome, system font plus monospace labels, five primitives (Button, Field, Row, Badge, CompareFrame), no component library. One home for tokens until a second frontend exists.
 
 Four folders: `apps/web`, `apps/worker`, `packages/pipeline` (pure, no I/O), `packages/shared` (contracts). The skeleton is config, READMEs and tokens only — no app code, per the proof-clip gate. Risk recorded: byte-identical output needs the same FFmpeg *build* on Mac and worker, checked by golden-master hash before any client job.
+
+## 2026-11-18 — free-first system design
+
+`docs/decisions/ADR-002-free-system-design.md`. Owner constraint: spend nothing until a customer pays. This supersedes ADR-001 on hosting, database and frontend. One vendor for the free surface — Pages for the static site, one Worker for the API, D1 for the job ledger, R2 for files. The render stays a CLI on this Mac; it moves to a container only when a paying customer needs throughput the Mac cannot give.
+
+Chose Drizzle over D1 (and `better-sqlite3` locally first) because the schema moves between drivers without a rewrite. Rejected Turso: its free tier is larger on paper, but it announced joining Supabase on 2026-10-02, and a vendor mid-transition is the wrong dependency this early. Rejected Neon/Postgres — one ledger table needs no second vendor. Rejected Next.js on Cloudflare — an adapter build for a static page with a form is complexity with no payoff.
+
+Cloudflare Containers has no free tier: $5/mo minimum through Workers Paid. That is the first real spend gate, not a today decision. No account created, no credential written, no service installed by this decision.

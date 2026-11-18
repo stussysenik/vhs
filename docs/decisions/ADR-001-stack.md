@@ -1,6 +1,6 @@
 # ADR-001 — hosted stack, monorepo, and why Expo is not in v1
 
-Status: decided 2026-11-18. Supersedes the earlier "Expo shell" reading in `docs/business.md` §2.2 on the question of container and order. Physics and benchmark facts stay in their owning files.
+Status: decided 2026-11-18; hosting, database and frontend superseded by ADR-002 (free-first design). Folder structure, pure-pipeline rule and design tokens still stand. Physics and benchmark facts stay in their owning files.
 
 ## What we are building
 

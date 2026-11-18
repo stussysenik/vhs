@@ -1,18 +1,18 @@
-# apps/worker — render worker
+# apps/worker — render CLI
 
-Container running FFmpeg 8.0.1. Deployed to Fly.io or Railway, never Vercel.
+A CLI on the Mac today, not a hosted container. Cloudflare Containers has no free tier.
 
 Loop:
 
-1. Claim one `queued` row from Postgres atomically.
-2. Download source from R2.
+1. Claim one `queued` row from the job ledger (local SQLite now, D1 later).
+2. Download the source from R2.
 3. Call `packages/pipeline` to build the command.
-4. Render to a local file, hash it, write output to R2.
+4. Render with FFmpeg 8.0.1, hash the output, upload to R2.
 5. Set the job to `done` or `failed`.
 
 Rules:
 
 - All video I/O lives here. `packages/pipeline` is pure.
-- Pin the FFmpeg build in the Dockerfile, not just the version string.
-- Run the golden-master hash against the local Mac before any client job.
-- No GPU. Fixed seed. Deterministic output only.
+- Fixed seed 123457. CPU only. No GPU.
+- Move to a container only after a paying customer needs more throughput than this Mac.
+- Before any client job, the container build must match the Mac's golden-master hash byte for byte.

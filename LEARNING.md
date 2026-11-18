@@ -39,3 +39,11 @@ Append-only. One dated line per learning. A changed mind is a new line marking t
 2026-11-18 — A pure recipe package with no I/O is what makes an FFmpeg command testable and portable; the worker owns all video I/O.
 
 2026-11-18 — Byte-identical output across machines needs the same FFmpeg build, not just the same version string — configure flags and linked libraries change filter output.
+
+2026-11-18 — Cloudflare's free surface covers static Pages, a small Worker API, D1 and R2, but Containers requires Workers Paid at $5/mo — so FFmpeg rendering stays local until a customer pays.
+
+2026-11-18 — R2 charges no egress fee while Pages caps a single asset at 25 MiB, which is the concrete reason video files live in object storage and never in the site build.
+
+2026-11-18 — Drizzle is a typed query builder, not a host: the same schema runs on local `better-sqlite3`, Cloudflare D1 and Turso by swapping the driver.
+
+2026-11-18 — Turso was acquired by Supabase on 2026-10-02; a larger free tier does not offset a vendor mid-transition for an early project.
