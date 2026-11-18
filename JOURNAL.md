@@ -57,3 +57,9 @@ Procurement: buy one reference VHS-C camcorder, one VCR and one 8TB SSD (~$1,110
 `docs/business.md` §6–§9. Re-ordered the ladder: proof clip → manual service → self-serve web URL → optional native app. Revised earlier "Expo later" toward **web before native**: an app store is an acquisition problem, a URL is not. The four-step Expo shell is unchanged; only the container moves. This supersedes any reading of §2.2 that put native first.
 
 Reframed the Resolve question: the power user is the substitute, not the competitor. We win when DIY costs more than the price; we do not sell to that person. Recorded a confidence ledger separating known facts from unproven bets, and stated plainly that nothing here is new technology — the bet is position and guarantee. Slogan "Your footage, finished in 1993." proposed as untested copy. Expected many takes; deterministic reruns are what make them cheap.
+
+## 2026-11-18 — pipeline terminology and smallest prototype
+
+`docs/prototype.md`. Named the build a deterministic video finishing pipeline, the sell a finishing service, and the company a processing studio. "Pipeline" is load-bearing: ordered physical stages, not a filter stack. Kept the details in one spine — handbook for physics, recipe for the frozen command, benchmarks for measurement, reference footage for the golden master, journal for decisions.
+
+Defined five benchmark axes: determinism (binary), placement fidelity, perceptual authenticity (human gate), performance, cross-machine reproducibility. Chose the smallest prototype as a 2–3 second slice of the 1993 NV-S6 reference clip, one VHS preset, one FFmpeg command, seed 123457, one before/after still. Rejected starting at 30 seconds or with multiple presets: the still answers the look question in one session and fails cheap.

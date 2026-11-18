@@ -27,3 +27,7 @@ Append-only. One dated line per learning. A changed mind is a new line marking t
 2026-11-18 — A deterministic loop makes "many takes" cheap: each rerun is comparable, so iteration is the workflow rather than a failure.
 
 2026-11-18 — A capable DIY artist is the substitute, not the competitor; the sale happens when their time costs more than the price.
+
+2026-11-18 — A pipeline models ordered physical stages; a filter stack only applies effects — the word decides what can be tested independently.
+
+2026-11-18 — Perceptual authenticity needs a human gate: no full-reference metric proves "looks like real tape" without clean ground truth.

@@ -16,6 +16,7 @@ Mutable. Rewritten in place. Source of truth: `JOURNAL.md`.
 - Distribution: self-serve web URL before native app — `docs/business.md` §6. App store is acquisition, URL is not. Expo shell stays, container changes.
 - Design communication in `docs/business.md` §7; slogan candidate "Your footage, finished in 1993." untested.
 - Confidence ledger in `docs/business.md` §8: physics/toolchain/demand known; price, buyer payoff, look and run-motion are bets. Many takes expected.
+- Pipeline framing and smallest prototype in `docs/prototype.md`: deterministic finishing pipeline, one VHS preset, one 2–3s reference slice, one command, one still.
 - Expo: later, after service proof. Scaffold with `npx --yes @expo/agent-cli@latest new <directory>`.
 
 ## Tasks
@@ -60,6 +61,13 @@ Append-only, dated. A tick is a claim — never build on an unchecked box.
 
 - [x] Write distribution ladder, design communication and confidence ledger — `docs/business.md` §6–§9.
 - [ ] Slogan copy — test "Your footage, finished in 1993." against the first ten buyers.
+
+### 2026-11-18 — benchmark and prototype shape
+
+- [x] Define pipeline terminology, technical spine and five benchmark axes — `docs/prototype.md`.
+- [x] Define smallest prototype: 2–3s VHS-C reference slice, one command, one before/after still.
+- [ ] Research benchmark metrics from primary sources — agent writing `docs/benchmarks.md`.
+- [ ] Build the smallest prototype still.
 
 ## Review
 
