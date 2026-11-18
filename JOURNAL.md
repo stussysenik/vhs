@@ -113,3 +113,7 @@ Every number on the page comes from the real pipeline and the real proof render,
 Two defects found by capturing the real surface, both fixed: the scroll-reveal observer hid real content when it did not fire (removed the hidden state entirely), and `scroll-behavior: smooth` left hash deep links landing blank (changed to instant). CSP was removed from `_headers` because it blocked the inline styles and CSSOM updates the comparison slider needs; the remaining headers keep nosniff, frame, referrer and permission policy.
 
 `pnpm --filter @vhs/web build` passes: strict `tsc --noEmit` clean, 23.98 kB HTML / 15.20 kB CSS / 7.73 kB JS. Verified on the real surface with CDP: slider interaction (`clip-path: inset(0 80% 0 0)`, `left: 20%`, `aria-valuenow=20`), recipe values matching source, light and dark desktop, 390×844 mobile. Screenshots in `proof/site/`. Local visual verification is not the owner's gate — the site look and the proof clip remain owner-owned and are not self-graded.
+
+## 2026-11-19 — sync notes to remote
+
+The owner asked to push everything to remote. Every commit was already synced; `main` and `prototype/vhs-product` both matched `git ls-remote`, with no stashes or tags. The only unsynced items were two untracked root notes. At the owner's direction, committed `REFERENCES.md` (one reference link) and `REQUIREMENTS.md` (rough requirements notes) as-is and pushed `prototype/vhs-product`. Verified the new remote tip equals local HEAD.
