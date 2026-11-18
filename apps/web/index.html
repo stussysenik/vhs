@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="/vhs — a deterministic, CPU-only finishing service. Raw footage in, one era-accurate 30-second VHS spot out. Fixed filtergraph, fixed seed, byte-identical every run.">
+<title>/vhs — your footage, finished in 1993</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%231c1b17%22/><text x=%226%22 y=%2222%22 font-size=%2216%22 fill=%22%23b4611a%22 font-family=%22monospace%22>/v</text></svg>">
+</head>
+<body>
+<div class="statusbar">G0 PASS &nbsp;·&nbsp; G1 / G2 OWNER EYE &nbsp;·&nbsp; G3 / G4 LOCKED &nbsp;·&nbsp; BUILD IN PROGRESS</div>
+<header class="topbar">
+  <a class="mark" href="#hero" aria-label="/vhs — top">/VHS</a>
+  <span class="rec"><i></i> HOSTED FINISHING SERVICE</span>
+  <nav aria-label="Top navigation">
+    <a href="#one-click">ONE CLICK</a><a href="#foundation">FOUNDATION</a><a href="#idea">IDEA</a><a href="#ownership">OWNERSHIP</a><a href="#console">CONSOLE</a>
+    <a href="#pipeline">PIPELINE</a><a href="#proof">PROOF</a><a href="#system">SYSTEM</a><a href="#plan">PLAN</a>
+  </nav>
+  <button class="theme" id="theme" aria-label="Switch theme">☾ DARK</button>
+</header>
+
+<div class="rail" id="rail" aria-label="Chapters"></div>
+
+<main>
+
+<!-- 00 OVERVIEW -->
+<section id="hero" class="chapter">
+  <div class="kicker">/vhs — hosted finishing service</div>
+  <h1>Your footage,<br>finished in <em>1993.</em></h1>
+  <p class="lede">Drop raw footage on one URL. One click finishes it into a 30-second, era-accurate VHS spot — fixed filtergraph, fixed seed, byte-identical on every run. You get a file, not a filter pack.</p>
+  <div class="cta-row">
+    <a class="btn primary" href="#one-click">SEE THE ONE CLICK →</a>
+    <a class="btn ghost" href="#proof">SEE THE PROOF</a>
+  </div>
+  <div class="frames">
+    <figure class="reveal"><img src="/media/frames/1993-lombard-f20.png" alt="Source frame from a 1993 Panasonic NV-S6 camcorder">
+      <figcaption><span>INPUT · 1993 NV-S6 · FRAME 20</span><b>SOURCE</b></figcaption></figure>
+    <figure class="reveal"><img src="/media/proof/after.png" alt="The same frame after the deterministic VHS finishing render">
+      <figcaption><span>FINISHED · SEED 123457</span><b>RENDERED</b></figcaption></figure>
+  </div>
+  <div class="facts reveal">
+    <div><b>123457</b><span>fixed noise seed</span></div>
+    <div><b>CPU ONLY</b><span>no GPU in final render</span></div>
+    <div><b>4:3 · 30s</b><span>one preset per spot</span></div>
+    <div><b>$0</b><span>spend until a customer pays</span></div>
+  </div>
+</section>
+
+<!-- 01 ONE CLICK -->
+<section id="one-click" class="chapter">
+  <div class="kicker">01 — the one click</div>
+  <h2>One click. Then a finished spot.</h2>
+  <p class="lede">Everything below follows from a single action. The customer does one thing; the interface shows one thing; a fixed chain fires behind it. Here is the whole moment, split into three lanes.</p>
+  <div class="magic">
+    <div class="reveal">
+      <div class="lane-h">01 · WHAT THE USER DOES</div>
+      <div class="step"><i>1</i><div><b>Drop the footage</b><span>Drag raw clips onto one URL. No account, no install, no settings.</span></div></div>
+      <div class="step"><i>2</i><div><b>Pick a preset</b><span>VHS first. Hi8 and MiniDV sit behind gates, not in the way.</span></div></div>
+      <div class="step"><i>3</i><div><b>Click Finish</b><span>One command. Then wait for a file — not a dashboard tour.</span></div></div>
+    </div>
+    <div class="reveal">
+      <div class="lane-h">02 · WHAT THE INTERFACE SHOWS</div>
+      <div class="step"><i>1</i><div><b>Job accepted</b><span>A job id appears with status queued. That id is the contract.</span></div></div>
+      <div class="step"><i>2</i><div><b>Live state</b><span>queued → rendering → done. A frame counter and a progress bar.</span></div></div>
+      <div class="step"><i>3</i><div><b>File + hash</b><span>A download link and a sha256. Two runs, the same hash.</span></div></div>
+    </div>
+    <div class="reveal">
+      <div class="lane-h">03 · WHAT FIRES BEHIND THE CLICK</div>
+      <div class="step"><i>1</i><div><b>Job written</b><span>Worker validates, writes a D1 row, returns 202 with an idempotency key.</span></div></div>
+      <div class="step"><i>2</i><div><b>Fixed render</b><span>Local FFmpeg 8.0.1 CLI. Pinned filtergraph, seed 123457, CPU only.</span></div></div>
+      <div class="step"><i>3</i><div><b>Proof + upload</b><span>Hash compared, owner eye on the look, file written to R2 for download.</span></div></div>
+    </div>
+  </div>
+  <div class="promise reveal">
+    <b>THE PROMISE</b>
+    <p>Same footage in, same file out — every time. The click is simple because the chain behind it is fixed, pinned and never tuned per job.</p>
+  </div>
+</section>
+
+<!-- 02 FOUNDATION -->
+<section id="foundation" class="chapter">
+  <div class="kicker">02 — the foundation / transparent</div>
+  <h2>What is real, and what is still a decision.</h2>
+  <p class="lede">This is a foundation, not a finished service. Here is exactly what exists, what does not, what is locked, and what is still open. Nothing is hidden behind a demo.</p>
+  <div class="grid2">
+    <div class="reveal">
+      <h3>EXISTS NOW</h3>
+      <p>A written offer, two architecture decisions, a free-surface cost model, a job contract, a pure render core with a fixed filtergraph, and a real golden-master render: two runs byte-identical at <span class="mono acc">1,256,160</span> bytes. Real 1993 reference frames stand in for client footage.</p>
+      <div class="pills"><span class="pill good">ADR-001 MONOREPO</span><span class="pill good">ADR-002 FREE CLOUDFLARE</span><span class="pill good">JOB CONTRACT</span><span class="pill good">G0 HASH PROOF</span><span class="pill good">REAL RENDER</span></div>
+    </div>
+    <div class="reveal">
+      <h3>DOES NOT EXIST YET</h3>
+      <p>No running API, no D1 rows, no queue, no container, no public URL, no price, and no paying customer. Cross-machine hash parity is unproven. The operator console on this page is an interface preview, not a live backend.</p>
+      <div class="pills"><span class="pill">NO BACKEND</span><span class="pill">NO QUEUE</span><span class="pill">NO PUBLIC URL</span><span class="pill">NO PRICE</span><span class="pill">NO CROSS-MACHINE PROOF</span></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:18px">
+    <div class="reveal">
+      <h3>LOCKED DECISIONS</h3>
+      <div class="rules tight">
+        <ul>
+          <li>— CPU-only deterministic render; no GPU in the final path.</li>
+          <li>— Fixed filtergraph and seed 123457; no per-job tuning.</li>
+          <li>— Free Cloudflare surface: Pages, one Worker, D1, R2.</li>
+          <li>— VHS first, Hi8 second, MiniDV third; 30s, 4:3, one preset.</li>
+          <li>— Owner eye on the look; never self-graded.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <h3>OPEN DECISIONS</h3>
+      <ul class="risk open-risk">
+        <li>Price — $300 launch is a recommendation, not approved.</li>
+        <li>Container move — only after hash parity plus paying demand.</li>
+        <li>CRT layer — optional, behind a buyer question.</li>
+        <li>Hosting alternative — reopen only if free tiers break.</li>
+      </ul>
+      <div class="thesis">Locked decisions are the floor, not the ceiling. Each one was chosen to keep the first dollar and the first render cheap and reversible.</div>
+    </div>
+  </div>
+  <div class="honest reveal"><b>Why this foundation.</b> It is the smallest thing that can carry the guarantee. A pure render core gives repeatable output; a free hosted surface gives a public URL at $0; one job contract ties them together. <b>What would change it.</b> A paying customer who needs throughput the Mac cannot give — that is the only trigger to move the render into a container and spend the first $5/month.</div>
+</section>
+
+<!-- 03 IDEA -->
+<section id="idea" class="chapter">
+  <div class="kicker">03 — the idea</div>
+  <h2>Period texture is easy to fake once. Hard to reproduce.</h2>
+  <p class="lede">The product is not the look. The look is a commodity — anyone can run a filter. The product is the promise that the next spot matches the last one, byte for byte.</p>
+  <div class="grid2" style="margin-top:32px">
+    <div class="reveal"><h3>THE PROBLEM</h3><p>Period texture gets faked by hand. Every render drifts a little. A second cut never quite matches the first, so "authentic" becomes a matter of opinion — and another round of notes.</p></div>
+    <div class="reveal"><h3>THE OFFER</h3><p>One 30-second spot, graded and degraded through a fixed VHS chain. Deterministic output proven by a hash. Delivered as a downloadable file, not a plugin or a preset pack.</p></div>
+    <div class="reveal"><h3>THE BUYER</h3><p>Agencies and brand teams who need 1993 tape on screen, and need next month's cut to match this month's. They buy certainty more than they buy grain.</p></div>
+    <div class="reveal"><h3>WHY NOW</h3><p>Deterministic, cheap, CPU-only rendering is finally boring. A fixed FFmpeg filtergraph with a pinned seed makes reproducibility a technical footnote, not a research project.</p></div>
+  </div>
+  <div class="thesis reveal"><b>The product is the guarantee.</b> The texture can be copied. Reproducibility cannot. The sale is the promise that run two equals run one — and one person owning the whole chain is what makes that promise hold.</div>
+</section>
+
+<!-- 04 OWNERSHIP -->
+<section id="ownership" class="chapter">
+  <div class="kicker">04 — end-to-end ownership</div>
+  <h2>One person owns the whole chain.</h2>
+  <p class="lede">No handoffs, no agency, no vendor to blame. The person who sells the spot is the person who renders it. That is the product-management bet — and the reason the guarantee can exist at all.</p>
+  <div class="chain">
+    <span>OFFER</span><span>INTAKE</span><span>CONTRACT</span><span class="hot">RENDER</span>
+    <span>PROOF</span><span>DELIVERY</span><span>PRICE</span><span>REPEAT</span>
+  </div>
+  <div class="owngrid">
+    <div class="reveal"><b>OFFER → INTAKE</b><p>One public URL states the offer. A job is the only input: source file plus preset. No account, no install.</p></div>
+    <div class="reveal"><b>CONTRACT → RENDER</b><p>A job row is the contract. Fixed filters and seed turn it into one CPU command with one output.</p></div>
+    <div class="reveal"><b>PROOF → DELIVERY</b><p>The hash proves the run; the owner eye proves the look. Then a file, not a dashboard tour.</p></div>
+    <div class="reveal"><b>PRICE → REPEAT</b><p>Price sits at the point of value, after proof. The second booking is the real product.</p></div>
+  </div>
+  <div class="thesis reveal">End-to-end ownership is not a nice-to-have here. A guarantee with a seam in it breaks at the seam. Owning offer through repeat removes every seam the promise would have to cross.</div>
+</section>
+
+<!-- 05 CONSOLE -->
+<section id="console" class="chapter">
+  <div class="kicker">05 — the product / operator console</div>
+  <h2>The interface, end to end.</h2>
+  <p class="lede">The customer sees one URL and one file. The operator sees a job queue and a four-step flow. Both are driven by the same job contract — the same statuses, the same hash. This is an interface preview; the values shown are the real render recipe.</p>
+  <div class="app">
+    <div class="panel">
+      <div class="hd"><span>JOB FLOW</span><span>INTERFACE PREVIEW</span></div>
+      <div class="bd">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Job flow steps">
+          <button type="button" role="tab" data-step="source" class="on">SOURCE</button>
+          <button type="button" role="tab" data-step="preset">PRESET</button>
+          <button type="button" role="tab" data-step="render">RENDER</button>
+          <button type="button" role="tab" data-step="output">OUTPUT</button>
+        </div>
+        <div class="step-body" id="step-body" aria-live="polite"></div>
+        <div class="note" id="app-note">&nbsp;</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="hd"><span>JOB INSPECTOR</span><span>RECIPE / REAL VALUES</span></div>
+      <div class="bd">
+        <div class="kv">
+          <b>STATUS</b><span class="hot">golden master pass</span>
+          <b>PRESET</b><span>VHS · 4:3 · 30s</span>
+          <b>SEED</b><span>123457</span>
+          <b>FFMPEG</b><span>8.0.1 · cpu only</span>
+          <b>HASH</b><span class="hot">sha256:c5584ec6…5820</span>
+          <b>BYTES</b><span>1,256,160</span>
+          <b>RENDER</b><span>local cli · fixed graph</span>
+        </div>
+        <div class="subhead">JOB CONTRACT</div>
+        <table>
+          <thead><tr><th>CALL</th><th>RESULT</th></tr></thead>
+          <tbody>
+            <tr><td>POST /api/jobs</td><td>202 { job }</td></tr>
+            <tr><td>GET /api/jobs/:id</td><td>200 { job }</td></tr>
+            <tr><td>GET /api/jobs</td><td>200 [ job ]</td></tr>
+            <tr><td>status</td><td class="hot">queued | rendering | done | failed</td></tr>
+            <tr><td>errors</td><td>one shape, all failures</td></tr>
+          </tbody>
+        </table>
+        <div class="log">
+          <div>idempotency key on create</div>
+          <div>one status machine for every job</div>
+          <div>hash attached when status is done</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 PIPELINE -->
+<section id="pipeline" class="chapter">
+  <div class="kicker">06 — the render pipeline / technical</div>
+  <h2>Artifacts placed by physics, not by noise.</h2>
+  <p class="lede">One artifact, one physical cause, one frame position. The chain is fixed and CPU-only. FFmpeg <span class="mono acc">8.0.1</span>, a pinned filtergraph, and the <span class="mono acc">noise</span> seed <span class="mono acc">123457</span>.</p>
+  <div class="stage-list" id="stage-list"></div>
+  <div class="artgrid">
+    <div class="reveal"><b>CHROMA BLEED</b><p>Limited chroma bandwidth. Horizontal colour smearing at high-contrast edges.</p></div>
+    <div class="reveal"><b>LUMA NOISE</b><p>Tape hiss. Fine grain in mid-tones, seeded at 123457 so it repeats exactly.</p></div>
+    <div class="reveal"><b>DROPOUT</b><p>Oxide loss. A brief horizontal tear at one named frame position.</p></div>
+    <div class="reveal"><b>HEAD SWITCHING</b><p>Rotary-head handoff. A noise band at the bottom of the frame.</p></div>
+    <div class="reveal"><b>TAPE JITTER</b><p>Mechanical wow and flutter. Slight horizontal line displacement.</p></div>
+    <div class="reveal"><b>LENS BLOOM</b><p>Source-coloured highlight spread. No red halation — colour comes from the source.</p></div>
+  </div>
+  <div class="rules">
+    <div class="rules-h">LOCKED RULES</div>
+    <ul>
+      <li>— Tape before CRT. CRT is an optional layer behind a buyer question.</li>
+      <li>— One artifact, one physical cause, one frame position.</li>
+      <li>— No GPU anywhere in the final render path.</li>
+      <li>— Filtergraph and seed pinned in code; no per-job tuning.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 07 PROOF -->
+<section id="proof" class="chapter">
+  <div class="kicker">07 — determinism / proof</div>
+  <h2>Reproducibility is mechanical. Authenticity is human.</h2>
+  <p class="lede">A hash proves two runs match. It says nothing about whether the result looks like 1993. That judgment stays with the owner — and is never self-graded.</p>
+
+  <div class="comparison" id="comparison" role="slider" tabindex="0" aria-label="Before and after VHS finishing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <img class="compare-base" src="/media/proof/before.png" alt="Source frame before finishing">
+    <div class="compare-after" id="after-layer">
+      <img src="/media/proof/after.png" alt="The same frame after VHS finishing">
+    </div>
+    <span class="compare-label left">BEFORE</span>
+    <span class="compare-label right">AFTER</span>
+    <div class="compare-handle" id="compare-handle" aria-hidden="true"><span>↔</span></div>
+    <input type="range" id="compare-slider" min="0" max="100" value="50" aria-label="Slide to compare before and after">
+  </div>
+  <p class="caption">Drag the handle across the frame. Both sides come from the real proof render, not a simulation.</p>
+
+  <div class="eq">
+    <span class="box">SOURCE + <b>SEED 123457</b></span><span class="op">+</span>
+    <span class="box">FIXED FILTERGRAPH</span><span class="op">→</span>
+    <span class="box">sha256: <b>IDENTICAL</b></span><span class="op">=</span>
+    <span class="box">SAME FILE AGAIN</span>
+  </div>
+
+  <div class="recipe reveal">
+    <div class="recipe-hd"><span>THE GOLDEN MASTER · REAL RENDER</span><button type="button" class="copy" id="copy-filtergraph">COPY FILTERGRAPH</button></div>
+    <div class="kv recipe-kv">
+      <b>OUTPUT SHA</b><span class="mono" id="recipe-sha">—</span>
+      <b>FINGERPRINT</b><span class="mono" id="recipe-fingerprint">—</span>
+      <b>BYTES</b><span class="mono" id="recipe-bytes">—</span>
+      <b>FFMPEG</b><span class="mono" id="recipe-ffmpeg">—</span>
+    </div>
+    <div class="subhead">PINNED FILTERGRAPH</div>
+    <code class="filtergraph" id="recipe-filtergraph">—</code>
+    <div class="note" id="copy-note">&nbsp;</div>
+  </div>
+
+  <div class="grid2" style="margin-top:24px">
+    <div class="reveal"><h3>THE GOLDEN MASTER</h3><p>Render the 2–3 second NV-S6 slice twice on the same build. Compare hashes. A match is gate G0 — passed: two runs, 1,256,160 bytes each, byte-identical. Cross-machine parity needs the same FFmpeg build on Mac and worker, verified before any client job.</p></div>
+    <div class="reveal"><h3>THE SMALLEST PROTOTYPE</h3><p>One 2–3s slice of the 1993 Panasonic NV-S6 clip. One VHS preset. One FFmpeg command. Seed 123457. One before/after still, rendered and shown above. It answered the mechanics in one session and failed cheap.</p></div>
+  </div>
+  <div class="proofnote reveal">There is no full-reference metric for "looks like 1993 tape." The hash is binary evidence of repeatability only. The owner eye is the gate for everything the hash cannot see.</div>
+</section>
+
+<!-- 08 SYSTEM -->
+<section id="system" class="chapter">
+  <div class="kicker">08 — system / technical</div>
+  <h2>One vendor for the free surface. Render stays on the Mac.</h2>
+  <p class="lede">Cloudflare Pages + one Worker + D1 + R2 cover the whole hosted path inside free tiers. The render is a local CLI until a paying customer needs throughput the Mac cannot give.</p>
+  <div class="arch">
+    <div class="node"><b>BROWSER</b><span>static Pages site — offer, intake, status, download link</span></div>
+    <div class="down">↓ upload</div>
+    <div class="node"><b>R2</b><span>source file and finished file — cheap object storage, free egress</span></div>
+    <div class="down">↓ POST /api/jobs</div>
+    <div class="node"><b>WORKER API</b><span>one worker — validate, write job row, return 202 with idempotency key</span></div>
+    <div class="down">↓ ledger</div>
+    <div class="node"><b>D1</b><span>one jobs table via Drizzle — status queued / rendering / done / failed</span></div>
+    <div class="down">↓ poll + claim</div>
+    <div class="node"><b>LOCAL CLI</b><span>FFmpeg 8.0.1 on this Mac — fixed filtergraph, seed 123457, CPU only</span></div>
+    <div class="down">↓ write output + mark done</div>
+    <div class="node"><b>R2 → DOWNLOAD</b><span>client polls GET /api/jobs/:id, gets the file when status is done</span></div>
+  </div>
+  <div class="two">
+    <div class="reveal">
+      <h3>STACK</h3>
+      <div class="pills"><span class="pill good">PAGES</span><span class="pill good">WORKER</span><span class="pill good">D1</span><span class="pill good">R2</span><span class="pill good">DRIZZLE</span><span class="pill">NO TURSO</span><span class="pill">NO NEXT.JS</span><span class="pill">NO GPU</span></div>
+      <p class="muted small">Drizzle over SQLite: better-sqlite3 locally, drizzle-orm/d1 in production. One jobs table needs no second vendor.</p>
+    </div>
+    <div class="reveal">
+      <h3>COST / SPEND GATES</h3>
+      <table>
+        <tr><td>Workers</td><td>100k req/day · 10ms CPU</td></tr>
+        <tr><td>D1</td><td>5M reads · 100k writes · 5GB</td></tr>
+        <tr><td>R2</td><td>10 GB-month · free egress</td></tr>
+        <tr><td>Pages</td><td>500 builds / month</td></tr>
+        <tr><td>cost to G4</td><td class="hot">$0</td></tr>
+        <tr><td>first spend</td><td>Workers Paid $5/mo, only for a container</td></tr>
+      </table>
+      <p class="muted small">Rejected: Turso (joining Supabase, 2026-10-02), Neon/Postgres (one table needs no second vendor), Next.js on Cloudflare (adapter build with no payoff). Cloudflare Containers has no free tier.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 PLAN -->
+<section id="plan" class="chapter">
+  <div class="kicker">09 — plan / gates / economics</div>
+  <h2>A gate ladder, not a roadmap of hope.</h2>
+  <p class="lede">Each gate is binary and cheap. Nothing spends money or hardens code until the gate before it passes — and the visual gates belong to the owner.</p>
+  <div class="gates" id="gate-list"></div>
+  <div class="two">
+    <div class="reveal">
+      <h3>SCOPE CUTS</h3>
+      <p class="muted small"><b class="acc">v1</b> — VHS only, one preset, 30s, 4:3, web URL, CPU deterministic.</p>
+      <p class="muted small"><b class="acc">v2</b> — Hi8 / VHS-C, optional CRT layer, batch jobs.</p>
+      <p class="muted small"><b class="acc">v3</b> — MiniDV / DV, native app over packages/shared. Never lead with MiniDV.</p>
+      <h3 class="spaced">METRICS</h3>
+      <div class="kv small">
+        <b>TIME</b><span>upload → download</span>
+        <b>HASH</b><span>match rate, target 100%</span>
+        <b>EYE</b><span>first-pass approval rate</span>
+        <b>REPEAT</b><span>second-booking rate</span>
+        <b>COST</b><span>per job, target $0 to G4</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <h3>RISKS</h3>
+      <ul class="risk">
+        <li>Price untested — $300 launch recommendation, not owner-approved.</li>
+        <li>Visual gate is owner-owned and never self-graded.</li>
+        <li>No client footage yet; real reference frames stand in.</li>
+        <li>Cross-machine golden-master hash unverified between Mac and a future worker.</li>
+        <li>Free-tier limits untested under real job load.</li>
+      </ul>
+      <h3 class="spaced">HONESTY</h3>
+      <div class="honest"><b>This is a build in progress.</b> The render core and golden-master hash are real. The API, queue, D1 rows, R2 uploads, public URL and payment are not — yet. The operator console above is an interface preview. No job id or finished spot is fabricated here.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="frow">
+    <div><b>/VHS</b> — hosted finishing service. Real render proof, 2026-11-18. Branch <span class="acc">prototype/vhs-product</span>.</div>
+    <div>Source frames are real 1993 / 1994 reference footage. The finished still is the real deterministic render.</div>
+  </div>
+  <div class="frow footer-refs">
+    <div class="refs-label">REFERENCE IMAGES BEHIND THE PITCH</div>
+    <div><img src="/media/assets/vhs-cassette.jpg" alt="VHS cassette"></div>
+    <div><img src="/media/assets/vhs-recorder-camera-cassette.jpg" alt="VHS recorder and camera"></div>
+    <div><img src="/media/assets/vhs-diagram.png" alt="VHS tape transport diagram"></div>
+  </div>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
